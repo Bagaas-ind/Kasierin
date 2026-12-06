@@ -13,6 +13,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::view('/', 'dashboard')->name('dashboard');
-    Route::resource('products', ProductController::class)->except(['show']);
+
+    Route::middleware('role:owner,admin')->group(function () {
+        Route::resource('products', ProductController::class)->except(['show']);
+    });
+
     Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
 });
