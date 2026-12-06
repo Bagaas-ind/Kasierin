@@ -15,4 +15,5 @@ Route::middleware('auth')->group(function(){
  Route::post('/modul/{module}',[StoreModuleController::class,'save'])->name('modules.save');
  Route::middleware('role:owner,admin')->group(function(){Route::resource('products',ProductController::class)->except(['show']);});
  Route::post('/sales',[SaleController::class,'store'])->name('sales.store');
+ Route::get('/sales/{sale}/receipt',[SaleController::class,'receipt'])->name('sales.receipt');
 });
