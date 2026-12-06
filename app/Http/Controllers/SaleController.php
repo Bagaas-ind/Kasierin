@@ -12,6 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class SaleController extends Controller
 {
+    public function receipt(Sale $sale)
+    {
+        $sale->load('items');
+
+        return view('sales.receipt', compact('sale'));
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
