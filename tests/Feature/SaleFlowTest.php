@@ -1,0 +1,28 @@
+<?php
+namespace Tests\Feature;
+use App\Models\Product;
+use App\Models\Sale;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+class SaleFlowTest extends TestCase {
+ use RefreshDatabase;
+ public function test_cash_sale_reduces_stock_and_creates_sale(): void {
+  $user=User::create(['name'=>'Kasir Test','email'=>'test@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
+  $product=Product::create(['sku'=>'TEST-001','name'=>'Produk Test','unit'=>'pcs','cost_price'=>5000,'selling_price'=>10000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
+  $response=$this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'discount'=>0,'items'=>[['product_id'=>$product->id,'quantity'=>2]]]);
+  $response->assertCreated()->assertJsonPath('sale.total',20000);
+  $this->assertDatabaseHas('sales',['status'=>'completed','total'=>20000]);
+  $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
+  $this->assertDatabaseHas('stock_movements',['product_id'=>$product->id,'type'=>'sale','quantity'=>-2]);
+ }
+ public function test_refund_restores_stock(): void {
+  $user=User::create(['name'=>'Owner Test','email'=>'owner@example.com','password'=>bcrypt('password'),'role'=>'owner','is_active'=>true]);
+  $product=Product::create(['sku'=>'TEST-002','name'=>'Produk Refund','unit'=>'pcs','cost_price'=>5000,'selling_price'=>10000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
+  $this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>10000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $sale=Sale::latest('id')->first();
+  $this->actingAs($user)->post(route('sales.refund',$sale),['reason'=>'Test refund'])->assertRedirect();
+  $this->assertDatabaseHas('sales',['id'=>$sale->id,'status'=>'refunded']);
+  $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>5]);
+ }
+}
