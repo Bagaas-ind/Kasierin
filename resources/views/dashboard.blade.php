@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#f6f8fb">
     <title>Kasierin — Ringkasan Toko</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +21,7 @@
         <nav class="side-nav" aria-label="Navigasi utama">
             <a class="nav-item active" href="#overview"><i class="bi bi-grid-1x2"></i><span>Ringkasan</span></a>
             <a class="nav-item" href="#transactions"><i class="bi bi-receipt"></i><span>Transaksi</span><b class="nav-count">4</b></a>
-            <a class="nav-item" href="#products"><i class="bi bi-box-seam"></i><span>Produk</span></a>
+            @if(auth()->user()->hasRole(['owner','admin']))<a class="nav-item" href="{{ route('products.index') }}"><i class="bi bi-box-seam"></i><span>Produk</span></a>@endif
             <a class="nav-item" href="#inventory"><i class="bi bi-boxes"></i><span>Inventori</span></a>
             <a class="nav-item" href="#reports"><i class="bi bi-bar-chart"></i><span>Laporan</span></a>
         </nav>
@@ -30,7 +31,7 @@
             <a class="nav-item" href="#suppliers"><i class="bi bi-truck"></i><span>Supplier</span></a>
             <a class="nav-item" href="#settings"><i class="bi bi-gear"></i><span>Pengaturan</span></a>
         </nav>
-        <div class="sidebar-bottom"><div class="help-card"><span class="help-icon"><i class="bi bi-headset"></i></span><strong>Butuh bantuan?</strong><p>Pusat bantuan Kasierin siap membantu.</p><a href="mailto:support@kasierin.id">Hubungi kami <i class="bi bi-arrow-up-right"></i></a></div><div class="profile"><span class="profile-avatar">BA</span><span><strong>Bagas Admin</strong><small>Owner toko</small></span><button class="icon-button" type="button" aria-label="Menu akun"><i class="bi bi-three-dots"></i></button></div></div>
+        <div class="sidebar-bottom"><div class="help-card"><span class="help-icon"><i class="bi bi-headset"></i></span><strong>Butuh bantuan?</strong><p>Pusat bantuan Kasierin siap membantu.</p><a href="mailto:support@kasierin.id">Hubungi kami <i class="bi bi-arrow-up-right"></i></a></div><div class="profile"><span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name,0,2)) }}</span><span><strong>{{ auth()->user()->name }}</strong><small>{{ \App\Models\User::ROLES[auth()->user()->role] ?? 'Pengguna' }}</small></span><form method="POST" action="{{ route('logout') }}">@csrf<button class="icon-button" type="submit" aria-label="Keluar"><i class="bi bi-box-arrow-right"></i></button></form></div></div>
     </aside>
 
     <main class="main-area" id="overview">
@@ -51,7 +52,11 @@
             </section>
 
             <section class="panel activity-panel" id="transactions"><div class="panel-heading"><div><h2>Transaksi terbaru</h2><p>Aktivitas penjualan yang baru masuk.</p></div><a class="text-link" href="#transactions">Lihat semua <i class="bi bi-arrow-right"></i></a></div><div class="table-scroll"><table><thead><tr><th>ID TRANSAKSI</th><th>PELANGGAN</th><th>WAKTU</th><th>METODE</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody id="transactionRows"><tr><td><span class="transaction-id">TRX-260612-038</span></td><td><span class="customer-cell"><span class="customer-avatar a1">AR</span>Andi Rahman</span></td><td>14:32</td><td><span class="method-pill"><i class="bi bi-qr-code"></i> QRIS</span></td><td class="amount">Rp 245.000</td><td><span class="status success">Selesai</span></td></tr><tr><td><span class="transaction-id">TRX-260612-037</span></td><td><span class="customer-cell"><span class="customer-avatar a2">SP</span>Siti Putri</span></td><td>14:18</td><td><span class="method-pill"><i class="bi bi-cash-stack"></i> Tunai</span></td><td class="amount">Rp 86.500</td><td><span class="status success">Selesai</span></td></tr><tr><td><span class="transaction-id">TRX-260612-036</span></td><td><span class="customer-cell"><span class="customer-avatar a3">DW</span>Dewi Wulandari</span></td><td>13:56</td><td><span class="method-pill"><i class="bi bi-bank"></i> Transfer</span></td><td class="amount">Rp 172.000</td><td><span class="status success">Selesai</span></td></tr><tr><td><span class="transaction-id">TRX-260612-035</span></td><td><span class="customer-cell"><span class="customer-avatar a4">BP</span>Budi Pratama</span></td><td>13:41</td><td><span class="method-pill"><i class="bi bi-cash-stack"></i> Tunai</span></td><td class="amount">Rp 54.000</td><td><span class="status success">Selesai</span></td></tr></tbody></table></div></section>
-            <footer class="footer"><span>© 2026 Kasierin. Dibuat untuk usaha yang terus tumbuh.</span><span>Versi awal <b>0.1.0</b></span></footer>
+            <section class="panel mt-3" id="inventory"><div class="panel-heading"><div><h2>Inventori & stok</h2><p>Pantau persediaan barang dan kebutuhan restock.</p></div><a class="text-link" href="{{ route('products.index') }}">Kelola produk <i class="bi bi-arrow-right"></i></a></div><div class="py-4 text-center text-secondary small">Data stok akan ditampilkan dari katalog produk. Buka menu Produk untuk mengelola stok saat ini.</div></section>
+<section class="panel mt-3" id="customers"><div class="panel-heading"><div><h2>Pelanggan</h2><p>Daftar pelanggan toko.</p></div></div><div class="py-4 text-center text-secondary small">Modul pelanggan belum tersedia. Bagian ini akan dihubungkan ke database pada tahap berikutnya.</div></section>
+<section class="panel mt-3" id="suppliers"><div class="panel-heading"><div><h2>Supplier</h2><p>Kelola pemasok barang.</p></div></div><div class="py-4 text-center text-secondary small">Modul supplier belum tersedia. Tabel supplier sudah disiapkan di database.</div></section>
+<section class="panel mt-3" id="settings"><div class="panel-heading"><div><h2>Pengaturan toko</h2><p>Pengaturan akun dan identitas toko.</p></div></div><div class="py-4 text-center text-secondary small">Pengaturan toko belum diaktifkan.</div></section>
+<footer class="footer"><span>© 2026 Kasierin. Dibuat untuk usaha yang terus tumbuh.</span><span>Versi awal <b>0.1.0</b></span></footer>
         </div>
     </main>
 </div>
