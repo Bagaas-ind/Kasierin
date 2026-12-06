@@ -1,9 +1,9 @@
 <?php
 
-use App\\Http\\Controllers\\Auth\\AuthenticatedSessionController;
-use App\\Http\\Controllers\\ProductController;
-use App\\Http\\Controllers\\SaleController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SaleController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
