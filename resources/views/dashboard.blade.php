@@ -19,6 +19,7 @@
         <div class="store-switch"><span class="store-avatar">S</span><span class="store-copy"><strong>Sejahtera Mart</strong><small>Toko utama</small></span><i class="bi bi-chevron-expand"></i></div>
         <div class="nav-label">MENU UTAMA</div>
         <nav class="side-nav" aria-label="Navigasi utama">
+            <a class="nav-item" href="{{ route('pos.index') }}"><i class="bi bi-calculator"></i><span>Kasir / POS</span></a>
             <a class="nav-item active" href="#overview"><i class="bi bi-grid-1x2"></i><span>Ringkasan</span></a>
             <a class="nav-item" href="{{ route('modules.show', 'transactions') }}"><i class="bi bi-receipt"></i><span>Transaksi</span><b class="nav-count">4</b></a>
             @if(auth()->user()->hasRole(['owner','admin']))<a class="nav-item" href="{{ route('products.index') }}"><i class="bi bi-box-seam"></i><span>Produk</span></a>@endif
