@@ -1,19 +1,101 @@
 <?php
+
 namespace App\Http\Controllers;
+
+use App\Models\Product;
 use App\Models\Sale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-class SaleController extends Controller {
- public function store(Request $request): JsonResponse {
-  $data=$request->validate(['customer'=>['required','string','max:150'],'amount'=>['required','integer','min:1','max:999999999999'],'method'=>['required',Rule::in(['Tunai','QRIS','Transfer','Debit'])],'paid_amount'=>['nullable','integer','min:0']]);
-  $total=(int)$data['amount']; $paid=(int)($data['paid_amount']??$total);
-  if($paid<$total) return response()->json(['message'=>'Nominal pembayaran kurang dari total transaksi.'],422);
-  $sale=DB::transaction(function() use($data,$total,$paid){
-   $now=now(); $invoice='KSR-'.$now->format('ymdHis').'-'.strtoupper(bin2hex(random_bytes(2)));
-   return Sale::create(['invoice_number'=>$invoice,'customer_name'=>trim($data['customer']),'subtotal'=>$total,'discount'=>0,'total'=>$total,'payment_method'=>$data['method'],'paid_amount'=>$paid,'change_amount'=>max(0,$paid-$total),'status'=>'completed','sold_at'=>$now]);
-  });
-  return response()->json(['message'=>'Transaksi berhasil disimpan.','sale'=>['id'=>$sale->id,'invoice_number'=>$sale->invoice_number,'customer_name'=>$sale->customer_name,'total'=>(int)$sale->total,'payment_method'=>$sale->payment_method,'sold_at'=>$sale->sold_at->format('H:i'),'status'=>$sale->status]],201);
- }
+use Illuminate\Validation\ValidationException;
+
+class SaleController extends Controller
+{
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'customer_name' => ['nullable','string','max:150'],
+            'customer_phone' => ['nullable','string','max:30'],
+            'payment_method' => ['required', Rule::in(['Tunai','QRIS','Transfer','Debit'])],
+            'paid_amount' => ['required','integer','min:0','max:999999999999'],
+            'discount' => ['nullable','integer','min:0','max:999999999999'],
+            'items' => ['required','array','min:1','max:100'],
+            'items.*.product_id' => ['required','integer','distinct','exists:products,id'],
+            'items.*.quantity' => ['required','integer','min:1','max:100000'],
+        ]);
+
+        $sale = DB::transaction(function () use ($data) {
+            $lines = [];
+            $subtotal = 0;
+            foreach ($data['items'] as $item) {
+                $product = Product::whereKey($item['product_id'])->lockForUpdate()->firstOrFail();
+                if (!$product->is_active) {
+                    throw ValidationException::withMessages(['items' => "Produk {$product->name} sudah tidak aktif."]);
+                }
+                $qty = (int) $item['quantity'];
+                if ($product->stock < $qty) {
+                    throw ValidationException::withMessages(['items' => "Stok {$product->name} tidak mencukupi. Tersedia {$product->stock}."]);
+                }
+                $price = (int) round((float) $product->selling_price);
+                $lineTotal = $price * $qty;
+                $subtotal += $lineTotal;
+                $lines[] = ['product'=>$product,'quantity'=>$qty,'price'=>$price,'line_total'=>$lineTotal,'before'=>(int)$product->stock];
+            }
+
+            $discount = min((int)($data['discount'] ?? 0), $subtotal);
+            $total = $subtotal - $discount;
+            $paid = (int) $data['paid_amount'];
+            if ($paid < $total) {
+                throw ValidationException::withMessages(['paid_amount' => 'Uang yang diterima belum mencukupi total transaksi.']);
+            }
+
+            $now = now();
+            $sale = Sale::create([
+                'invoice_number' => 'KSR-'.$now->format('ymdHis').'-'.strtoupper(bin2hex(random_bytes(3))),
+                'customer_name' => $data['customer_name'] ?: 'Pelanggan umum',
+                'subtotal' => $subtotal,
+                'discount' => $discount,
+                'total' => $total,
+                'payment_method' => $data['payment_method'],
+                'paid_amount' => $paid,
+                'change_amount' => $paid - $total,
+                'status' => 'completed',
+                'sold_at' => $now,
+            ]);
+
+            foreach ($lines as $line) {
+                $product = $line['product'];
+                $after = $line['before'] - $line['quantity'];
+                $sale->items()->create([
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $line['price'],
+                    'cost_price' => $product->cost_price,
+                    'line_total' => $line['line_total'],
+                ]);
+                $product->update(['stock' => $after]);
+                DB::table('stock_movements')->insert([
+                    'product_id'=>$product->id,'type'=>'sale','quantity'=>-$line['quantity'],
+                    'stock_before'=>$line['before'],'stock_after'=>$after,
+                    'reference'=>$sale->invoice_number,'notes'=>'Penjualan POS',
+                    'created_at'=>$now,'updated_at'=>$now,
+                ]);
+            }
+            return $sale->load('items');
+        });
+
+        return response()->json([
+            'message' => 'Transaksi berhasil disimpan.',
+            'sale' => [
+                'id'=>$sale->id,'invoice_number'=>$sale->invoice_number,
+                'customer_name'=>$sale->customer_name,'subtotal'=>(int)$sale->subtotal,
+                'discount'=>(int)$sale->discount,'total'=>(int)$sale->total,
+                'payment_method'=>$sale->payment_method,'paid_amount'=>(int)$sale->paid_amount,
+                'change_amount'=>(int)$sale->change_amount,'sold_at'=>$sale->sold_at->format('d/m/Y H:i'),
+                'items'=>$sale->items,
+            ],
+        ], 201);
+    }
 }
