@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title','Produk')
+@section('content')
+<div class="page-head"><div><h1>Produk</h1><p class="sub mb-0">Kelola katalog, harga, dan persediaan produk.</p></div><a class="btn btn-primary" href="{{ route('products.create') }}"><i class="bi bi-plus-lg me-2"></i>Tambah produk</a></div>
+<div class="card p-3"><form class="row g-2 mb-3"><div class="col-md-5"><input class="form-control" name="q" value="{{ request('q') }}" placeholder="Cari nama, SKU, barcode..."></div><div class="col-auto"><button class="btn btn-outline-primary">Cari</button></div></form><div class="table-responsive"><table class="table align-middle"><thead><tr><th>PRODUK</th><th>SKU</th><th>KATEGORI</th><th>HARGA JUAL</th><th>STOK</th><th>STATUS</th><th></th></tr></thead><tbody>
+@forelse($products as $p)<tr><td class="fw-semibold">{{ $p->name }}</td><td>{{ $p->sku }}</td><td>{{ $p->category?->name ?? 'Tanpa kategori' }}</td><td>Rp {{ number_format($p->selling_price,0,',','.') }}</td><td>{{ $p->stock }} {{ $p->unit }} @if($p->stock <= $p->minimum_stock)<span class="badge text-bg-warning">Menipis</span>@endif</td><td>{{ $p->is_active?'Aktif':'Nonaktif' }}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ route('products.edit',$p) }}">Edit</a><form class="d-inline" method="post" action="{{ route('products.destroy',$p) }}" onsubmit="return confirm('Nonaktifkan produk ini?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Nonaktifkan</button></form></td></tr>
+@empty<tr><td colspan="7" class="text-center py-5 text-secondary">Belum ada produk. Tambahkan produk pertama.</td></tr>@endforelse</tbody></table></div>{{ $products->links() }}</div>
+@endsection
