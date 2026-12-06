@@ -36,47 +36,43 @@ document.getElementById('cancelModal').addEventListener('click', closeModal);
 modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
 
-document.getElementById('saleForm').addEventListener('submit', (event) => {
+document.getElementById('saleForm').addEventListener('submit', async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
     const customer = document.getElementById('saleCustomer').value.trim();
     const amount = Number(document.getElementById('saleAmount').value);
     const method = document.getElementById('saleMethod').value;
-    if (!customer || !Number.isSafeInteger(amount) || amount < 1) {
-        showToast('Periksa nama pelanggan dan nominal transaksi.');
-        return;
-    }
-    const rows = document.getElementById('transactionRows');
-    const initials = customer.split(/\s+/).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
-    const now = new Date();
-    const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    const id = 'TRX-' + String(now.getFullYear()).slice(-2) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-039';
-    const row = document.createElement('tr');
-    const cells = [
-        ['span', 'transaction-id', id],
-        ['span', 'customer-cell', initials + ' ' + customer],
-        ['span', '', time],
-        ['span', 'method-pill', method],
-        ['span', 'amount', new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount)],
-        ['span', 'status success', 'Pratinjau']
-    ];
-    cells.forEach(([tag, className, value], index) => {
-        const cell = document.createElement('td');
-        const span = document.createElement(tag);
-        span.className = className;
-        span.textContent = value;
-        if (index === 1) {
-            const avatar = document.createElement('span');
-            avatar.className = 'customer-avatar a1';
-            avatar.textContent = initials;
-            span.prepend(avatar);
-        }
-        cell.append(span);
-        row.append(cell);
-    });
-    rows.prepend(row);
-    closeModal();
-    event.target.reset();
-    showToast('Transaksi ditambahkan ke pratinjau. Belum tersimpan ke database.');
+    if (!customer || !Number.isSafeInteger(amount) || amount < 1) return showToast('Periksa nama pelanggan dan nominal transaksi.');
+    submit.disabled = true;
+    submit.textContent = 'Menyimpan...';
+    try {
+        const response = await fetch('/sales', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},
+            body: JSON.stringify({customer, amount, method})
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message || 'Transaksi gagal disimpan.');
+        const sale = payload.sale;
+        const row = document.createElement('tr');
+        const values = [sale.invoice_number, sale.customer_name, sale.sold_at, sale.payment_method,
+            new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(sale.total), 'Tersimpan'];
+        values.forEach((value,index) => {
+            const cell=document.createElement('td'); const span=document.createElement('span');
+            span.textContent=value;
+            if(index===0) span.className='transaction-id';
+            if(index===1) span.className='customer-cell';
+            if(index===3) span.className='method-pill';
+            if(index===4) span.className='amount';
+            if(index===5) span.className='status success';
+            cell.append(span); row.append(cell);
+        });
+        document.getElementById('transactionRows').prepend(row);
+        closeModal(); form.reset();
+        showToast('Transaksi berhasil disimpan ke database.');
+    } catch(error) { showToast(error.message || 'Tidak dapat menyimpan transaksi.'); }
+    finally { submit.disabled=false; submit.textContent='Simpan transaksi'; }
 });
 
 document.getElementById('themeToggle').addEventListener('click', (event) => {
