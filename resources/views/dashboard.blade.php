@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#f6f8fb">
     <title>Kasierin — Ringkasan Toko</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +56,7 @@
     </main>
 </div>
 
-<div class="modal-backdrop" id="saleModal" aria-hidden="true"><section class="sale-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow">TRANSAKSI BARU</span><h2 id="modalTitle">Catat penjualan</h2></div><button class="icon-button" id="closeModal" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div><form id="saleForm"><label for="saleCustomer">Nama pelanggan</label><input id="saleCustomer" type="text" placeholder="Contoh: Andi Rahman" required><label for="saleAmount">Total transaksi (Rp)</label><input id="saleAmount" type="number" min="1" step="1" placeholder="Contoh: 125000" required><label for="saleMethod">Metode pembayaran</label><select id="saleMethod"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Debit</option></select><div class="modal-actions"><button class="secondary-button" type="button" id="cancelModal">Batal</button><button class="primary-button" type="submit">Simpan transaksi</button></div></form><p class="demo-notice"><i class="bi bi-info-circle"></i> Ini masih pratinjau antarmuka. Data belum disimpan ke database.</p></section></div>
+<div class="modal-backdrop" id="saleModal" aria-hidden="true"><section class="sale-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow">TRANSAKSI BARU</span><h2 id="modalTitle">Catat penjualan</h2></div><button class="icon-button" id="closeModal" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div><form id="saleForm"><label for="saleCustomer">Nama pelanggan</label><input id="saleCustomer" type="text" placeholder="Contoh: Andi Rahman" required><label for="saleAmount">Total transaksi (Rp)</label><input id="saleAmount" type="number" min="1" step="1" placeholder="Contoh: 125000" required><label for="saleMethod">Metode pembayaran</label><select id="saleMethod"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Debit</option></select><div class="modal-actions"><button class="secondary-button" type="button" id="cancelModal">Batal</button><button class="primary-button" type="submit">Simpan transaksi</button></div></form><p class="demo-notice"><i class="bi bi-info-circle"></i> Transaksi akan divalidasi dan disimpan ke database saat kamu menekan tombol simpan.</p></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
