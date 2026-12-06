@@ -33,6 +33,17 @@ class StoreModuleController extends Controller
         return view('modules.show', ['module'=>$module, ...$data]);
     }
 
+    public function exportReport()
+    {
+        $rows = DB::table('sales')->where('status','completed')->orderBy('sold_at')->get();
+        return response()->streamDownload(function() use ($rows) {
+            $out=fopen('php://output','w');
+            fputcsv($out,['Invoice','Pelanggan','Metode','Subtotal','Diskon','Total','Dibayar','Kembalian','Waktu']);
+            foreach($rows as $r) fputcsv($out,[$r->invoice_number,$r->customer_name,$r->payment_method,$r->subtotal,$r->discount,$r->total,$r->paid_amount,$r->change_amount,$r->sold_at]);
+            fclose($out);
+        },'kasierin-laporan-penjualan-'.now()->format('Ymd-His').'.csv',['Content-Type'=>'text/csv; charset=UTF-8']);
+    }
+
     public function save(Request $request, string $module)
     {
         abort_unless(in_array($module, ['inventory','customers','suppliers','settings'], true), 404);
