@@ -75,10 +75,20 @@ document.getElementById('saleForm').addEventListener('submit', async (event) => 
     finally { submit.disabled=false; submit.textContent='Simpan transaksi'; }
 });
 
-document.getElementById('themeToggle').addEventListener('click', (event) => {
-    document.body.classList.toggle('dark');
-    const icon = event.currentTarget.querySelector('i');
-    icon.className = document.body.classList.contains('dark') ? 'bi bi-sun' : 'bi bi-moon';
+// Theme is shared by the dashboard and every internal page.
+const THEME_KEY = 'kasierin-theme';
+const applyTheme = (theme) => {
+    const dark = theme === 'dark';
+    document.body.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const icon = document.querySelector('#themeToggle i');
+    if (icon) icon.className = dark ? 'bi bi-sun' : 'bi bi-moon';
+};
+applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+document.getElementById('themeToggle')?.addEventListener('click', () => {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
 });
 
 const charts = {
