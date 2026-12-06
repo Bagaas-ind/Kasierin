@@ -58,7 +58,7 @@ class StoreModuleController extends Controller
             });
             return back()->with('success','Stok berhasil diperbarui dan riwayatnya dicatat.');
         }
-        $data=$request->validate(['name'=>'required|string|max:255','email'=>['required','email','max:255',Rule::unique('users','email')->ignore($request->user()->id)]);
+        $data=$request->validate(['name'=>'required|string|max:255','email'=>['required','email','max:255',Rule::unique('users','email')->ignore($request->user()->id)]]);
         $request->user()->update($data);
         return back()->with('success','Profil akun berhasil diperbarui.');
     }
