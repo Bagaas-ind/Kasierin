@@ -19,6 +19,25 @@ class SaleController extends Controller
         return view('sales.receipt', compact('sale'));
     }
 
+    public function refund(Request $request, Sale $sale)
+    {
+        $data = $request->validate(['reason' => ['required','string','max:500']]);
+        if ($sale->status !== 'completed') return back()->with('error','Transaksi ini sudah tidak dapat direfund.');
+        DB::transaction(function () use ($sale, $data, $request) {
+            $sale->load('items');
+            foreach ($sale->items as $item) {
+                if (!$item->product_id) continue;
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+                if (!$product) continue;
+                $before=(int)$product->stock; $after=$before+(int)$item->quantity;
+                $product->update(['stock'=>$after]);
+                DB::table('stock_movements')->insert(['product_id'=>$product->id,'type'=>'refund','quantity'=>(int)$item->quantity,'stock_before'=>$before,'stock_after'=>$after,'reference'=>$sale->invoice_number,'notes'=>'Refund: '.$data['reason'],'created_at'=>now(),'updated_at'=>now()]);
+            }
+            $sale->update(['status'=>'refunded','refunded_at'=>now(),'refunded_by'=>$request->user()->id,'refund_reason'=>$data['reason']]);
+        });
+        return back()->with('success','Transaksi berhasil direfund dan stok dikembalikan.');
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
