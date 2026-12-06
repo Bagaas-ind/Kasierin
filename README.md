@@ -1,69 +1,140 @@
 # Kasierin
 
-**Kelola Toko, Lebih Mudah.**  
-Aplikasi POS dan manajemen toko berbasis Laravel untuk membantu UMKM mencatat penjualan dan mengelola operasional harian.
+<p align="center">
+  <strong>Kelola Toko, Lebih Mudah.</strong><br>
+  Aplikasi Point of Sale (POS) dan manajemen operasional toko untuk UMKM Indonesia.
+</p>
 
-> **Status proyek: pengembangan aktif.** Kasierin belum dinyatakan siap produksi. Lihat tabel status fitur sebelum mencoba atau menggunakannya untuk data toko sungguhan.
+<p align="center">
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white">
+  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="MySQL" src="https://img.shields.io/badge/Database-MySQL%2FMariaDB-4479A1?logo=mysql&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-green.svg">
+  <img alt="Status" src="https://img.shields.io/badge/Status-Active%20Development-orange">
+</p>
 
-## Tentang Kasierin
+Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik toko dan tim operasional mengelola penjualan, produk, persediaan, pelanggan, supplier, dan laporan dalam satu tempat. Aplikasi menggunakan database MySQL/MariaDB dan halaman server-rendered, bukan sekadar dashboard statis.
 
-Kasierin dibangun sebagai aplikasi fullstack, bukan template dashboard statis. Backend menggunakan Laravel dan MySQL; halaman dirender dengan Blade. Karena membutuhkan server PHP dan database, repository ini tidak dapat dipublikasikan sebagai GitHub Pages atau deploy static-site biasa.
+> **Status proyek: pengembangan aktif.** Fitur yang tercantum di bawah merupakan gambaran implementasi saat ini, bukan jaminan siap produksi. Lakukan pengujian pada database lokal/demo sebelum menggunakan data operasional sungguhan.
 
-## Tampilan
+---
 
-Tangkapan layar aplikasi akan ditambahkan setelah alur utama selesai diuji pada instalasi lokal. Untuk saat ini, jangan menganggap gambar mockup atau angka demo sebagai bukti fitur backend telah berfungsi.
+## Daftar Isi
+
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Prasyarat](#prasyarat)
+- [Clone Repository](#clone-repository)
+- [Instalasi Lokal](#instalasi-lokal)
+- [Akun Demo Lokal](#akun-demo-lokal)
+- [Menjalankan Aplikasi](#menjalankan-aplikasi)
+- [Struktur Aplikasi](#struktur-aplikasi)
+- [Status Pengembangan](#status-pengembangan)
+- [Deploy dan Demo Online](#deploy-dan-demo-online)
+- [Keamanan](#keamanan)
+- [Kontribusi](#kontribusi)
+- [Lisensi](#lisensi)
+
+## Fitur
+
+| Modul | Keterangan |
+|---|---|
+| Autentikasi | Login, logout, dan pembatasan akses berbasis role |
+| Dashboard | Ringkasan operasional dan informasi transaksi |
+| Kasir / POS | Halaman kasir untuk alur penjualan |
+| Produk | Pengelolaan data produk |
+| Transaksi | Pencatatan dan daftar transaksi |
+| Inventori | Penyesuaian stok dan catatan pergerakan stok |
+| Laporan | Ringkasan penjualan dan informasi produk terlaris |
+| Pelanggan | Data pelanggan |
+| Supplier | Data supplier |
+| Pengaturan | Pengaturan profil akun |
+| Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
+
+### Role pengguna
+
+- **Owner** — akses pemilik toko sesuai aturan otorisasi aplikasi.
+- **Admin** — akses operasional dan pengelolaan produk.
+- **Kasir** — fokus pada aktivitas kasir/penjualan.
+
+Hak akses setiap halaman tetap harus diuji sebelum aplikasi dipakai secara publik atau produksi.
 
 ## Teknologi
 
+**Backend**
 - PHP 8.3+
 - Laravel 13
-- MySQL / MariaDB
-- Blade, Bootstrap 5, Bootstrap Icons
-- Vite untuk asset frontend
-- Livewire tersedia sebagai dependency proyek
+- MySQL atau MariaDB
+- Laravel Blade
 
-## Status fitur
+**Frontend**
+- Bootstrap 5
+- Bootstrap Icons
+- Vite
+- JavaScript
 
-| Modul | Status saat ini |
-|---|---|
-| Login, logout, role dasar | Fondasi tersedia; perlu pengujian akses tiap role |
-| Dashboard | Angka utama dan transaksi terbaru diambil dari database |
-| Produk | CRUD dasar |
-| Kasir / POS | Keranjang dan endpoint checkout tersedia; perlu pengujian alur menyeluruh |
-| Stok otomatis saat penjualan | Logika transaksi dan pergerakan stok tersedia; perlu pengujian integrasi |
-| Inventori | Penyesuaian stok masuk/keluar dan riwayat |
-| Riwayat transaksi | Daftar transaksi |
-| Laporan | Ringkasan dan produk terlaris |
-| Pelanggan dan supplier | Tambah dan daftar data; edit/hapus belum lengkap |
-| Pengaturan | Pembaruan nama dan email akun |
-| Struk, void/refund, ekspor laporan, pembelian supplier | Belum selesai |
+**Dependency tambahan**
+- Livewire 4 tersedia di dependency Composer proyek.
 
-**Penting:** status “tersedia” bukan klaim sudah lolos pengujian produksi. Gunakan database uji sampai seluruh skenario transaksi, stok, otorisasi, dan pemulihan data selesai diuji.
+## Prasyarat
 
-## Menjalankan secara lokal (Windows + XAMPP)
+Pastikan perangkat sudah memiliki:
 
-### 1. Persiapan
+1. PHP **8.3 atau lebih baru** beserta ekstensi yang dibutuhkan Laravel.
+2. Composer.
+3. Node.js dan npm.
+4. MySQL atau MariaDB.
+5. Git.
 
-Pastikan sudah terpasang:
-- PHP 8.3 atau lebih baru beserta ekstensi Laravel yang diperlukan
-- Composer
-- Node.js dan npm
-- MySQL dari XAMPP
+### Pengguna Windows
 
-Jalankan Apache dan MySQL dari XAMPP. Buat database bernama `kasierin` melalui phpMyAdmin.
+Kamu dapat menggunakan XAMPP untuk PHP dan MySQL. Pastikan service MySQL aktif sebelum menjalankan migrasi.
 
-### 2. Instalasi
+## Clone Repository
 
-Buka PowerShell pada folder proyek:
+Jalankan perintah berikut melalui Terminal, PowerShell, atau Git Bash:
 
-```powershell
-composer install
-npm install
-Copy-Item .env.example .env
-php artisan key:generate
+```bash
+git clone https://github.com/Bagaas-ind/Kasierin.git
+cd Kasierin
 ```
 
-Atur konfigurasi database pada file `.env`:
+## Instalasi Lokal
+
+### 1. Install dependency
+
+```bash
+composer install
+npm install
+```
+
+### 2. Buat file environment
+
+**PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux / Git Bash:**
+
+```bash
+cp .env.example .env
+```
+
+### 3. Buat database
+
+Buka phpMyAdmin atau database client, lalu buat database dengan nama:
+
+```text
+kasierin
+```
+
+Disarankan menggunakan charset `utf8mb4` dan collation `utf8mb4_unicode_ci`.
+
+### 4. Atur koneksi database
+
+Buka file `.env`, lalu sesuaikan konfigurasi berikut dengan database lokal:
 
 ```env
 APP_NAME=Kasierin
@@ -79,60 +150,174 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Lalu jalankan:
+Jika MySQL kamu menggunakan password, isi nilai `DB_PASSWORD` sesuai konfigurasi lokal.
 
-```powershell
+### 5. Generate application key dan siapkan database
+
+```bash
+php artisan key:generate
 php artisan migrate --seed
+```
+
+Perintah `migrate --seed` menjalankan migration dan data awal yang disediakan seeder proyek.
+
+> **Peringatan:** jangan menjalankan `php artisan migrate:fresh` pada database yang berisi data penting. Perintah tersebut menghapus seluruh tabel sebelum membuatnya kembali.
+
+### 6. Build asset frontend
+
+```bash
 npm run build
+```
+
+### 7. Jalankan server lokal
+
+```bash
 php artisan optimize:clear
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`.
+Buka aplikasi melalui:
 
-> Jika database sudah berisi data penting, jangan menjalankan `php artisan migrate:fresh`; perintah itu menghapus tabel dan data.
+```text
+http://127.0.0.1:8000
+```
 
-## Cara membagikan demo online
+Halaman login:
 
-Kasierin adalah aplikasi Laravel + MySQL, jadi perlu hosting aplikasi PHP dan database yang selalu dapat diakses. **GitHub menyimpan kode, bukan menjalankan aplikasi.** Pilihan yang dapat digunakan adalah platform seperti Railway atau server hosting PHP/MySQL yang mendukung Laravel.
+```text
+http://127.0.0.1:8000/login
+```
 
-### Opsi praktis: Railway
+## Akun Demo Lokal
 
-Panduan resmi Laravel di Railway: https://railway.com/guides/laravel
+Jika seeder proyek membuat akun demo, gunakan kredensial berikut untuk pengujian lokal:
 
-Gambaran prosesnya:
+| Role | Email | Password |
+|---|---|---|
+| Owner | `owner@kasierin.test` | `password` |
+| Admin | `admin@kasierin.test` | `password` |
+| Kasir | `kasir@kasierin.test` | `password` |
 
-1. Push repository ke GitHub dan hubungkan akun GitHub ke Railway.
-2. Buat project baru, lalu deploy dari repository `Bagaas-ind/Kasierin`.
-3. Tambahkan layanan MySQL pada project Railway.
-4. Isi environment variables aplikasi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, serta konfigurasi koneksi database dari layanan MySQL.
-5. Atur build asset dengan `npm run build` dan jalankan migrasi produksi menggunakan `php artisan migrate --force` setelah database terhubung.
-6. Generate domain publik dari pengaturan Networking Railway.
-7. Periksa log deployment dan uji login, produk, checkout, serta laporan sebelum membagikan tautan demo.
+**Penting:** akun di atas hanya untuk pengembangan lokal. Jangan gunakan password demo pada server publik. Pastikan akun demo publik dibuat terpisah dan tidak memiliki akses ke data atau pengaturan sensitif.
 
-Railway menggunakan model pemakaian/biaya sesuai paket dan resource. Periksa harga dan batas pemakaian terbaru sebelum deploy. Jangan menganggap hosting database produksi gratis atau menyimpan data toko sungguhan pada demo publik tanpa pengamanan dan backup.
+## Menjalankan Mode Development
 
-### Kredensial demo
+Untuk mengembangkan frontend dengan Vite, buka terminal tambahan dan jalankan:
 
-Akun seeder lokal yang tersedia:
-- Owner: `owner@kasierin.test`
-- Admin: `admin@kasierin.test`
-- Kasir: `kasir@kasierin.test`
+```bash
+npm run dev
+```
 
-Password demo: `password`. Kredensial ini hanya untuk lingkungan lokal. **Jangan gunakan akun dan password tersebut pada deployment publik.** Buat akun demo terpisah dengan password baru, batasi aksesnya, dan jangan menaruh kredensial produksi di README.
+Biarkan proses Vite tetap berjalan selama pengembangan. Untuk penggunaan lokal biasa, kamu dapat memakai hasil build dari `npm run build`.
+
+## Struktur Aplikasi
+
+Gambaran direktori utama:
+
+```text
+Kasierin/
+├── app/
+│   ├── Http/Controllers/   # Controller aplikasi
+│   └── Models/             # Model Eloquent
+├── database/
+│   ├── migrations/         # Struktur database
+│   └── seeders/            # Data awal
+├── resources/
+│   ├── css/                # Stylesheet
+│   ├── js/                 # JavaScript
+│   └── views/              # Blade views
+├── routes/
+│   └── web.php             # Definisi route web
+├── public/                 # Public assets
+├── .env.example            # Contoh konfigurasi environment
+├── composer.json
+└── package.json
+```
+
+## Status Pengembangan
+
+Kasierin masih terus dikembangkan. Berikut ringkasan status berdasarkan implementasi repository saat ini:
+
+| Area | Status |
+|---|---|
+| Login dan logout | Implementasi tersedia |
+| Role Owner, Admin, Kasir | Fondasi role dan middleware tersedia; perlu pengujian menyeluruh |
+| Dashboard | Halaman dashboard tersedia; verifikasi konsistensi seluruh metrik tetap diperlukan |
+| Produk | CRUD dasar tersedia |
+| Kasir / POS | Halaman dan endpoint penjualan tersedia; perlu pengujian alur checkout menyeluruh |
+| Pencatatan transaksi dan pergerakan stok | Implementasi tersedia; perlu pengujian integrasi dan kondisi transaksi bersamaan |
+| Inventori | Modul penyesuaian stok tersedia |
+| Riwayat transaksi dan laporan | Modul tersedia; kelengkapan filter dan validasi hasil perlu diuji |
+| Pelanggan dan supplier | Pengelolaan dasar tersedia; kelengkapan edit/hapus perlu ditinjau |
+| Pengaturan profil | Pembaruan profil akun tersedia |
+| Struk, pembatalan/refund, ekspor laporan, pembelian supplier | Belum diklaim selesai |
+
+Daftar ini sengaja dibuat transparan. Jangan menganggap sebuah modul siap produksi hanya karena halaman atau tombolnya sudah tersedia. Pengujian validasi, otorisasi, konsistensi stok, dan keamanan tetap diperlukan.
+
+## Deploy dan Demo Online
+
+Kasierin membutuhkan **runtime PHP/Laravel dan database MySQL/MariaDB**. GitHub hanya menyimpan source code; GitHub Pages tidak dapat menjalankan aplikasi Laravel beserta database-nya.
+
+Untuk membuat demo online, siapkan:
+
+- Hosting yang mendukung versi PHP dan Laravel proyek.
+- Database MySQL/MariaDB yang dapat diakses aplikasi.
+- Environment variables production.
+- HTTPS dan domain publik.
+- Database demo terpisah dari data pribadi atau data toko sungguhan.
+
+### Contoh platform: Railway
+
+Railway dapat digunakan untuk menghubungkan repository GitHub dan menyiapkan service aplikasi serta database. Baca panduan deployment Laravel dan dokumentasi platform sebelum memulai:
+
+- [Railway — Laravel deployment guide](https://railway.com/guides/laravel)
+- [Laravel — Deployment](https://laravel.com/docs/13.x/deployment)
+
+Garis besar proses deployment:
+
+1. Buat project di platform hosting dan hubungkan repository GitHub ini.
+2. Siapkan service aplikasi Laravel dan service MySQL.
+3. Konfigurasikan environment production, termasuk `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, dan kredensial database.
+4. Pastikan proses build menjalankan instalasi dependency dan `npm run build`.
+5. Jalankan migration production setelah koneksi database dipastikan benar: `php artisan migrate --force`.
+6. Konfigurasikan document root ke direktori `public` sesuai petunjuk hosting.
+7. Aktifkan HTTPS, buat domain publik, lalu uji seluruh alur aplikasi.
+
+Perintah dan konfigurasi spesifik dapat berbeda antar-provider. Periksa harga, batas resource, persistent storage, backup database, dan kebijakan platform terlebih dahulu. **Belum tersedia demo publik resmi yang dijamin aktif untuk repository ini.**
 
 ## Keamanan
 
-- Jangan commit file `.env`, APP_KEY, password, atau data pelanggan.
-- Gunakan `APP_DEBUG=false` pada deployment.
+Sebelum deployment publik:
+
+- Set `APP_DEBUG=false`.
+- Jangan commit file `.env`, application key, password, token, atau data pelanggan.
+- Gunakan password kuat dan akun production tersendiri.
+- Jangan publikasikan kredensial akun owner.
+- Batasi akses berdasarkan role dan uji setiap endpoint.
 - Gunakan database terpisah untuk demo dan produksi.
-- Buat backup sebelum pembaruan skema database.
-- Uji role Owner, Admin, dan Kasir secara terpisah.
+- Siapkan backup database secara berkala.
+- Jalankan migration setelah backup dan tinjau dampaknya.
+- Gunakan HTTPS.
 
 ## Kontribusi
 
-Issue dan pull request dipersilakan. Sertakan langkah reproduksi dan hasil pengujian untuk setiap laporan bug.
+Kontribusi, laporan bug, dan saran pengembangan sangat terbuka.
+
+Saat membuat issue, sertakan:
+- Ringkasan masalah.
+- Langkah untuk mereproduksi masalah.
+- Perilaku yang diharapkan dan yang terjadi.
+- Versi PHP, Laravel, dan database.
+- Screenshot atau log error jika relevan (hapus informasi rahasia terlebih dahulu).
+
+Pull request dipersilakan. Usahakan perubahan terfokus dan sertakan hasil pengujian yang benar-benar dijalankan.
+
+## Lisensi
+
+Proyek ini menggunakan lisensi MIT. Lihat file [LICENSE](LICENSE) jika tersedia di repository.
 
 ---
 
-Dibuat untuk membantu operasional UMKM Indonesia.
+<p align="center">
+  Dibangun untuk mendukung operasional UMKM Indonesia.
+</p>
