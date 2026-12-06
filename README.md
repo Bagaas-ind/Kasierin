@@ -1,63 +1,34 @@
 # Kasierin
-
 **Kelola Toko, Lebih Mudah.**
 
-Kasierin adalah fondasi aplikasi Point of Sale (POS) dan manajemen inventori untuk UMKM Indonesia. Fokusnya sederhana: transaksi kasir yang cepat, stok yang tercatat rapi, dan laporan yang mudah dipahami.
+Kasierin adalah aplikasi Point of Sale (POS) dan manajemen inventori untuk UMKM Indonesia.
 
-> Status proyek: tahap fondasi awal. Dashboard saat ini merupakan pratinjau UI dengan data contoh, belum terhubung ke database transaksi.
-
-## Rencana fitur
-
-- [x] Fondasi Laravel 13, Livewire 4, dan Vite
-- [x] Arah visual dashboard responsif dan mode gelap
-- [x] Interaksi pratinjau transaksi dan grafik periode
-- [ ] Autentikasi dan hak akses Owner, Admin, dan Kasir
-- [ ] Master produk, kategori, dan supplier
-- [ ] POS dengan keranjang dan checkout yang aman
-- [ ] Pencatatan pembayaran tunai, QRIS manual, transfer, dan debit
-- [ ] Stok masuk, keluar, penyesuaian, dan riwayat mutasi
-- [ ] Pembelian barang dari supplier
-- [ ] Riwayat transaksi, struk, dan pembatalan dengan audit
-- [ ] Laporan penjualan dan laba kotor
-- [ ] Pengujian otomatis dan dokumentasi lengkap
+> Status: pengembangan aktif. Fitur yang belum terhubung ke backend belum siap produksi.
 
 ## Teknologi
-
-- PHP 8.3+
-- Laravel 13
-- Livewire 4
-- MySQL 8+
+- Laravel 13 · PHP 8.3+
+- MySQL / MariaDB
+- Livewire 4 (modul interaktif berikutnya)
 - Vite
 
-## Menjalankan proyek
+## Fondasi yang tersedia
+- Dashboard UI responsif.
+- Skema database kategori, produk, pelanggan, supplier, transaksi, item transaksi, dan pergerakan stok.
+- Endpoint transaksi dengan validasi server-side dan penyimpanan database.
 
-Pastikan PHP, Composer, Node.js, npm, dan MySQL sudah tersedia.
+## Instalasi
+1. Clone repository.
+2. Jalankan composer install dan npm install.
+3. Salin .env.example menjadi .env, lalu isi koneksi MySQL.
+4. Jalankan php artisan key:generate.
+5. Buat database sesuai DB_DATABASE.
+6. Jalankan php artisan migrate.
+7. Jalankan npm run dev dan php artisan serve.
 
-```bash
-git clone https://github.com/Bagaas-ind/Kasierin.git
-cd Kasierin
-composer install
-cp .env.example .env
-php artisan key:generate
-```
+## Roadmap
+- Autentikasi dan role Owner/Admin/Kasir.
+- POS dengan katalog, keranjang, checkout, dan pengurangan stok atomik.
+- CRUD master data, pembelian, inventori, laporan, dan pengujian.
 
-Buat database MySQL bernama `kasierin`, lalu sesuaikan kredensial database di file `.env`.
-
-```bash
-npm install
-npm run dev
-php artisan serve
-```
-
-Buka `http://127.0.0.1:8000`.
-
-## Catatan pengembangan
-
-- Angka pada dashboard awal adalah data demonstrasi, bukan data penjualan nyata.
-- Form transaksi pada tahap ini hanya memperlihatkan interaksi UI dan belum menyimpan data.
-- QRIS dan transfer direncanakan sebagai pencatatan pembayaran manual. Tidak ada klaim integrasi payment gateway.
-- Fitur yang belum selesai akan ditandai sebagai belum tersedia, bukan dibuat seolah-olah sudah berfungsi.
-
-## Lisensi
-
-MIT
+## Prinsip
+Validasi di server, konsistensi stok, jejak audit, dan tidak mengklaim fitur selesai sebelum diuji. Jangan commit file .env atau kredensial.
