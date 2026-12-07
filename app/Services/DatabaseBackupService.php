@@ -8,9 +8,9 @@ use Symfony\Component\Process\Process;
 
 class DatabaseBackupService
 {
-    private function binary(string $env, string $fallback): string
+    private function binary(string $key, string $fallback): string
     {
-        $configured = env($env);
+        $configured = config('backup.'.$key);
         if ($configured && is_file($configured)) return $configured;
 
         $candidates = PHP_OS_FAMILY === 'Windows'
