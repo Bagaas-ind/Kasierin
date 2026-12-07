@@ -140,6 +140,7 @@ class SaleController extends Controller
                 $product = $line['product'];
                 $after = $line['before'] - $line['quantity'];
                 $sale->items()->create([
+                    'store_id' => request()->user()->store_id,
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'quantity' => $line['quantity'],
