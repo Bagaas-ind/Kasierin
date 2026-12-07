@@ -1,18 +1,17 @@
 <?php
 
-namespace App\\Models\\Concerns;
+namespace App\Models\Concerns;
 
-use App\\Models\\Store;
-use Illuminate\\Database\\Eloquent\\Builder;
-use Illuminate\\Support\\Facades\\Auth;
+use App\Models\Store;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 trait BelongsToStore
 {
     protected static function bootBelongsToStore(): void
     {
         static::addGlobalScope('store', function (Builder $builder): void {
-            // Do not resolve Auth::user() while the User model itself is being
-            // loaded from the session; that would recursively query User forever.
+            // Avoid resolving the session user recursively while User is loading.
             if (! Auth::hasUser()) {
                 return;
             }
@@ -29,8 +28,7 @@ trait BelongsToStore
                 return;
             }
 
-            // A new User may be created before a session user exists (public
-            // registration). Never trigger session-user resolution from here.
+            // Public registration can create a user before any session user exists.
             $storeId = Auth::hasUser()
                 ? Auth::user()?->store_id
                 : null;
