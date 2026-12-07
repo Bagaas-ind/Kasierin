@@ -115,7 +115,7 @@ class SaleController extends Controller
         return response()->json([
             'message' => 'Transaksi berhasil disimpan.',
             'sale' => [
-                'id'=>$sale->id,'invoice_number'=>$sale->invoice_number,
+                'id'=>$sale->id,'invoice_number'=>$sale->invoice_number,'receipt_url'=>route('sales.receipt',$sale),
                 'customer_name'=>$sale->customer_name,'subtotal'=>(int)$sale->subtotal,
                 'discount'=>(int)$sale->discount,'total'=>(int)$sale->total,
                 'payment_method'=>$sale->payment_method,'paid_amount'=>(int)$sale->paid_amount,
