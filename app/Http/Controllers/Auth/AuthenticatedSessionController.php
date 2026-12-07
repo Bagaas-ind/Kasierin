@@ -36,7 +36,7 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages(['email' => 'Email atau password tidak sesuai.']);
         }
 
-        if (! Auth::user()->is_active) {
+        if (! Auth::user()->is_active || ! Auth::user()->store?->is_active) {
             Auth::logout();
             throw ValidationException::withMessages(['email' => 'Akun dinonaktifkan. Hubungi Owner toko.']);
         }
