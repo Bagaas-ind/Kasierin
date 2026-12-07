@@ -40,7 +40,7 @@ class SaleFlowTest extends TestCase {
  public function test_receipt_page_displays_sale_and_print_action(): void {
   $user=User::create(['name'=>'Kasir Struk','email'=>'receipt@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-003','name'=>'Kopi Susu','unit'=>'cup','cost_price'=>5000,'selling_price'=>15000,'stock'=>4,'minimum_stock'=>1,'is_active'=>true]);
-  $this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $this->loginWithPosPin($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
   $sale=Sale::latest('id')->firstOrFail();
   $this->get(route('sales.receipt',$sale))->assertOk()->assertSee('Kopi Susu')->assertSee($sale->invoice_number)->assertSee('Cetak Struk');
  }
@@ -59,7 +59,7 @@ class SaleFlowTest extends TestCase {
   $owner=User::create(['name'=>'Owner Create','email'=>'owner-create@example.com','password'=>bcrypt('password'),'role'=>'owner','is_active'=>true]);
   $cashier=User::create(['name'=>'Cashier Other','email'=>'cashier-other@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-005','name'=>'Produk Privat','unit'=>'pcs','cost_price'=>3000,'selling_price'=>8000,'stock'=>2,'minimum_stock'=>1,'is_active'=>true]);
-  $this->actingAs($owner)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>8000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $this->loginWithPosPin($owner)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>8000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
   $sale=Sale::latest('id')->firstOrFail();
   $this->actingAs($cashier)->get(route('sales.receipt',$sale))->assertForbidden();
  }
