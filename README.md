@@ -271,8 +271,15 @@ Cakupan test saat ini meliputi:
 - Refund mengembalikan stok.
 - Halaman struk menampilkan detail transaksi dan tombol cetak.
 - Respons checkout menyertakan URL struk.
+- Kasir ditolak saat mengakses halaman manajemen, inventori, laporan, pelanggan, supplier, dan ekspor laporan.
+- Owner dapat mengakses halaman manajemen dan laporan.
+- Pengunjung tanpa login diarahkan ke halaman login.
+- Pembelian supplier menambah stok, memperbarui harga modal, dan mencatat pergerakan stok.
+- Penyesuaian stok keluar ditolak jika jumlahnya melebihi stok tersedia.
+- Kasir tidak dapat membuat pembelian supplier.
+- Refund kedua untuk transaksi yang sudah direfund ditolak agar stok tidak dikembalikan dua kali.
 
-Cakupan ini belum mewakili seluruh aplikasi. Pengujian role/middleware, pembelian supplier, laporan, validasi input, dan kondisi transaksi bersamaan masih perlu ditambahkan. Jalankan test pada lingkungan lokal sebelum menganggap perubahan siap digunakan.
+Cakupan ini belum mewakili seluruh aplikasi. Pengujian dashboard, seluruh validasi form, seluruh kombinasi role, laporan secara detail, serta skenario transaksi bersamaan pada database produksi masih perlu diperluas. Pengujian juga harus dijalankan pada lingkungan lokal sebelum perubahan dianggap terverifikasi.
 
 ## Deploy dan Demo Online
 
