@@ -2,6 +2,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\PosPinController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StoreModuleController;
@@ -11,11 +12,17 @@ Route::middleware('guest')->group(function(){Route::get('/login',[AuthenticatedS
 Route::middleware('auth')->group(function(){
  Route::post('/logout',[AuthenticatedSessionController::class,'destroy'])->name('logout');
  Route::get('/',DashboardController::class)->name('dashboard');
- Route::get('/pos',[PosController::class,'index'])->name('pos.index');
+ Route::get('/pos-pin/unlock',[PosPinController::class,'showUnlock'])->name('pos-pin.unlock');
+ Route::post('/pos-pin/unlock',[PosPinController::class,'unlock'])->middleware('throttle:10,1')->name('pos-pin.verify');
+ Route::post('/pos-pin/update',[PosPinController::class,'update'])->middleware('throttle:5,1')->name('pos-pin.update');
+ Route::post('/pos-pin/lock',[PosPinController::class,'lock'])->name('pos-pin.lock');
+ Route::middleware('pos.pin')->group(function(){
+  Route::get('/pos',[PosController::class,'index'])->name('pos.index');
+  Route::post('/sales',[SaleController::class,'store'])->name('sales.store');
+ });
  Route::get('/modul/{module}',[StoreModuleController::class,'show'])->name('modules.show');
  Route::post('/modul/{module}',[StoreModuleController::class,'save'])->name('modules.save');
  Route::middleware('role:owner,admin')->group(function(){Route::resource('products',ProductController::class)->except(['show']);});
- Route::post('/sales',[SaleController::class,'store'])->name('sales.store');
  Route::get('/sales/{sale}/receipt',[SaleController::class,'receipt'])->name('sales.receipt');
  Route::post('/sales/{sale}/refund',[SaleController::class,'refund'])->middleware('role:owner,admin')->name('sales.refund');
  Route::get('/reports/export',[StoreModuleController::class,'exportReport'])->middleware('role:owner,admin')->name('reports.export');
