@@ -32,4 +32,15 @@ class SaleFlowTest extends TestCase {
   $sale=Sale::latest('id')->firstOrFail();
   $this->get(route('sales.receipt',$sale))->assertOk()->assertSee('Kopi Susu')->assertSee($sale->invoice_number)->assertSee('Cetak Struk');
  }
+ public function test_refunded_sale_cannot_be_refunded_twice(): void {
+  $owner=User::create(['name'=>'Owner Refund','email'=>'owner-twice@example.com','password'=>bcrypt('password'),'role'=>'owner','is_active'=>true]);
+  $product=Product::create(['sku'=>'TEST-004','name'=>'Produk Sekali Refund','unit'=>'pcs','cost_price'=>4000,'selling_price'=>9000,'stock'=>3,'minimum_stock'=>1,'is_active'=>true]);
+  $this->actingAs($owner)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>9000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $sale=Sale::latest('id')->firstOrFail();
+  $this->post(route('sales.refund',$sale),['reason'=>'Refund pertama'])->assertRedirect();
+  $this->post(route('sales.refund',$sale),['reason'=>'Refund kedua'])->assertSessionHasErrors('refund');
+  $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
+  $this->assertDatabaseCount('stock_movements',2);
+ }
+
 }
