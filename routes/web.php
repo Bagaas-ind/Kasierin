@@ -7,6 +7,7 @@ use App\Http\Controllers\PosPinController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StoreModuleController;
+use App\Http\Controllers\StoreUserController;
 use App\Http\Controllers\PurchaseController;
 use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function(){
@@ -19,6 +20,10 @@ Route::middleware('guest')->group(function(){
 });
 Route::middleware('auth')->group(function(){
  Route::post('/logout',[AuthenticatedSessionController::class,'destroy'])->name('logout');
+ Route::middleware('role:owner')->group(function(){
+  Route::post('/team',[StoreUserController::class,'store'])->middleware('throttle:10,1')->name('team.store');
+  Route::patch('/team/{user}',[StoreUserController::class,'update'])->name('team.update');
+ });
  Route::get('/',DashboardController::class)->name('dashboard');
  Route::get('/pos-pin/unlock',[PosPinController::class,'showUnlock'])->name('pos-pin.unlock');
  Route::post('/pos-pin/unlock',[PosPinController::class,'unlock'])->middleware('throttle:10,1')->name('pos-pin.verify');
