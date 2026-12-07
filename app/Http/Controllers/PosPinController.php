@@ -23,6 +23,11 @@ class PosPinController extends Controller
 
     public function unlock(Request $request): RedirectResponse
     {
+        if (! $request->user()->pos_pin) {
+            return redirect()->route('modules.show', 'settings')
+                ->with('error', 'Buat PIN Kasir terlebih dahulu di Pengaturan akun.');
+        }
+
         $data = $request->validate(['pin' => ['required', 'digits:6']]);
         $key = 'pos-pin:'.$request->user()->id.'|'.$request->ip();
 
