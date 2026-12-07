@@ -56,6 +56,7 @@
                 <div class="field"><label for="password">Password</label><div class="input-wrap password"><input id="password" type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required><button class="toggle-password" type="button" id="togglePassword" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button></div></div>
                 <label class="remember-row"><input type="checkbox" name="remember" id="remember"><span>Ingat saya di perangkat ini</span></label>
                 <button class="submit-button" type="submit">Masuk ke Kasierin <i class="bi bi-arrow-right"></i></button>
+                <div class="text-center mt-3 small" style="color:#8995a6">Belum punya akun toko? <a href="{{ route('register') }}" class="fw-bold text-decoration-none">Daftar sebagai Owner</a></div>
                 <div class="secure-note"><i class="bi bi-shield-check"></i><span>Akses akun dilindungi autentikasi. Data operasional tersimpan pada database aplikasi.</span></div>
             </form>
         </div>
