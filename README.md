@@ -381,6 +381,12 @@ Repository berada pada tahap **Beta**. Fitur utama sudah diimplementasikan dan a
 
 APK Android bukan bagian dari rilis source saat ini. PWA dapat dipasang langsung dari browser setelah deployment HTTPS.
 
+## Status Rilis
+
+Repository berada pada tahap **Beta**. Fitur utama sudah diimplementasikan dan alur role telah diuji secara manual pada lingkungan lokal, tetapi belum ada klaim bahwa aplikasi telah melalui audit keamanan independen, uji beban, atau validasi deployment production. Sebelum membuat rilis stabil, jalankan seluruh automated tests, verifikasi PWA pada perangkat Android melalui HTTPS, uji backup/restore pada database uji terpisah, dan lakukan pemeriksaan akhir konfigurasi production.
+
+APK Android bukan bagian dari rilis source saat ini. PWA dapat dipasang langsung dari browser setelah deployment HTTPS.
+
 ## Lisensi
 
 Proyek ini menggunakan lisensi MIT. Lihat file [LICENSE](LICENSE) jika tersedia di repository.
