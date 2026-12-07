@@ -42,7 +42,7 @@ class StoreModuleController extends Controller
             ],
             'customers' => ['rows' => DB::table('customers')->where('store_id', $storeId)->latest()->paginate(25)],
             'suppliers' => ['rows' => DB::table('suppliers')->where('store_id', $storeId)->latest()->paginate(25)],
-            'settings' => [],
+            'settings' => request()->user()->hasRole('owner')\n                ? ['teamMembers' => User::where('store_id', $storeId)->orderBy('role')->orderBy('name')->get()]\n                : [],
         };
         return view('modules.show', ['module'=>$module, ...$data]);
     }
