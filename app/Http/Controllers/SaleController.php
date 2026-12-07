@@ -122,7 +122,9 @@ class SaleController extends Controller
             $now = now();
             $sale = Sale::create([
                 'invoice_number' => 'KSR-'.$now->format('ymdHis').'-'.strtoupper(bin2hex(random_bytes(3))),
-                'cashier_id' => request()->user()->id,\n                'customer_name' => ($data['customer_name'] ?? null) ?: 'Pelanggan umum',\n                'customer_phone' => ($data['customer_phone'] ?? null) ?: null,
+                'cashier_id' => request()->user()->id,
+                'customer_name' => ($data['customer_name'] ?? null) ?: 'Pelanggan umum',
+                'customer_phone' => ($data['customer_phone'] ?? null) ?: null,
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'total' => $total,
