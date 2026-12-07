@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -21,7 +22,12 @@ class User extends Authenticatable
 
     public const ROLES = ['owner' => 'Owner', 'admin' => 'Admin', 'kasir' => 'Kasir'];
 
-    public function store(): BelongsTo\n    {\n        return $this->belongsTo(Store::class);\n    }\n\n    public function hasRole(string|array $roles): bool
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
+    }
+
+    public function hasRole(string|array $roles): bool
     {
         return in_array($this->role, (array) $roles, true);
     }
