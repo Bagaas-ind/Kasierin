@@ -10,7 +10,7 @@
   <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
   <img alt="MySQL" src="https://img.shields.io/badge/Database-MySQL%2FMariaDB-4479A1?logo=mysql&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-green.svg">
-  <img alt="Status" src="https://img.shields.io/badge/Status-Active%20Development-orange">
+  <img alt="Status" src="https://img.shields.io/badge/Status-Beta-orange">
 </p>
 
 Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik toko dan tim operasional mengelola penjualan, produk, persediaan, pelanggan, supplier, dan laporan dalam satu tempat. Aplikasi menggunakan database MySQL/MariaDB dan halaman server-rendered, bukan sekadar dashboard statis.
@@ -53,7 +53,7 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Supplier | Data supplier dan pencatatan pembelian stok dari supplier |
 | Pengaturan | Profil akun dan pengelolaan PIN kasir |
 | Backup database | Pembuatan, unduh, hapus, dan restore backup SQL untuk Owner/Admin |
-| PWA | Dapat dipasang dari browser pada perangkat yang mendukung; halaman offline informatif, transaksi tetap memerlukan koneksi |
+| PWA | Web app installable melalui browser yang mendukung; halaman fallback offline tersedia, transaksi tetap memerlukan koneksi |
 | Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
 
 ### Role pengguna
@@ -256,7 +256,7 @@ Kasierin masih terus dikembangkan. Berikut ringkasan status berdasarkan implemen
 | Pelanggan dan supplier | Pengelolaan dasar tersedia; kelengkapan edit/hapus perlu ditinjau |
 | Pengaturan profil dan PIN kasir | Profil akun, PIN 6 digit, verifikasi, pembatasan percobaan, dan penguncian sesi tersedia |
 | Backup & Restore | Implementasi tersedia; uji backup/restore wajib dilakukan pada database lokal sebelum penggunaan nyata |
-| PWA | Fondasi instalasi dan halaman fallback offline tersedia; transaksi dan data tetap membutuhkan koneksi ke server |
+| PWA | Manifest, service worker, prompt instalasi, dan fallback offline tersedia. Instalasi perangkat nyata masih perlu diverifikasi melalui HTTPS |
 | Struk transaksi | Implementasi tersedia; layout cetak ditujukan untuk printer thermal 80 mm dan perlu diuji pada perangkat nyata |
 | Refund | Refund penuh tersedia untuk Owner/Admin; stok dikembalikan dan pergerakan stok dicatat |
 | Pembelian supplier | Pencatatan pembelian tersedia; alur saat ini mencatat satu produk per transaksi pembelian |
@@ -324,9 +324,28 @@ Perintah dan konfigurasi spesifik dapat berbeda antar-provider. Periksa harga, b
 
 Menu **Backup Database** hanya tersedia untuk Owner/Admin. Backup menggunakan `mysqldump` dan restore menggunakan klien `mysql`; pastikan keduanya tersedia pada server. Pada XAMPP Windows, aplikasi mendeteksi lokasi standar `C:\\xampp\\mysql\\bin`. Jika lokasi berbeda, atur `DB_DUMP_PATH` dan `DB_CLIENT_PATH` pada `.env` ke path executable yang benar. File backup disimpan pada storage privat Laravel, bukan direktori publik. Restore akan menimpa data database aktif dan hanya menerima file dengan penanda backup Kasierin. Selalu buat salinan tambahan sebelum restore.
 
-## PWA dan Penggunaan di HP
+## PWA, Android, dan Penggunaan di HP
 
-Aplikasi menyediakan manifest, ikon, service worker, dan halaman fallback ketika jaringan terputus. Buka aplikasi melalui HTTPS untuk memasangnya dari browser yang mendukung PWA. Pada jaringan lokal HTTP, service worker umumnya tidak aktif kecuali pada `localhost`; untuk uji dari HP gunakan deployment HTTPS atau tunnel HTTPS. PWA ini belum mendukung transaksi offline atau sinkronisasi otomatis: login, POS, dan penyimpanan transaksi tetap membutuhkan koneksi ke server dan database.
+Kasierin sudah memiliki fondasi PWA berupa Web App Manifest, service worker, tombol instalasi browser, dan halaman fallback saat jaringan terputus.
+
+### Memasang PWA
+
+1. Deploy aplikasi ke hosting yang mendukung Laravel dan aktifkan HTTPS.
+2. Buka alamat aplikasi melalui Chrome Android.
+3. Pilih menu **Install app** atau **Tambahkan ke layar utama** jika ditawarkan browser.
+4. Jalankan Kasierin dari ikon yang terpasang.
+
+Pada iPhone/iPad, buka melalui Safari lalu gunakan **Bagikan → Tambahkan ke Layar Utama**. Ketersediaan opsi instalasi dapat berbeda menurut browser dan perangkat.
+
+Untuk pengujian dari HP pada jaringan lokal, gunakan alamat HTTPS melalui deployment atau tunnel HTTPS. Service worker tidak berjalan pada alamat LAN HTTP biasa; pengecualian localhost hanya berlaku pada perangkat yang menjalankan browser itu sendiri.
+
+### Batasan offline
+
+PWA ini bukan POS offline. Login, data produk, penyimpanan transaksi, laporan, dan database tetap membutuhkan koneksi ke server. Halaman offline hanya memberi informasi dan tombol untuk mencoba memuat ulang; tidak ada transaksi yang disimpan lokal atau disinkronkan otomatis.
+
+### APK Android
+
+APK belum disertakan pada repository. PWA dapat dipasang langsung tanpa APK. Jika diperlukan file APK di luar Play Store, opsi yang disarankan adalah membungkus PWA yang sudah online menggunakan Trusted Web Activity (TWA). Proses tersebut membutuhkan domain HTTPS final, nama package Android, konfigurasi Digital Asset Links di domain, serta signing key. Karena domain production dan signing key belum ditetapkan, APK belum dapat dibuat atau dinyatakan siap rilis dari repository ini.
 
 ## Keamanan
 
@@ -355,6 +374,12 @@ Saat membuat issue, sertakan:
 - Screenshot atau log error jika relevan (hapus informasi rahasia terlebih dahulu).
 
 Pull request dipersilakan. Usahakan perubahan terfokus dan sertakan hasil pengujian yang benar-benar dijalankan.
+
+## Status Rilis
+
+Repository berada pada tahap **Beta**. Fitur utama sudah diimplementasikan dan alur role telah diuji secara manual pada lingkungan lokal, tetapi belum ada klaim bahwa aplikasi telah melalui audit keamanan independen, uji beban, atau validasi deployment production. Sebelum membuat rilis stabil, jalankan seluruh automated tests, verifikasi PWA pada perangkat Android melalui HTTPS, uji backup/restore pada database uji terpisah, dan lakukan pemeriksaan akhir konfigurasi production.
+
+APK Android bukan bagian dari rilis source saat ini. PWA dapat dipasang langsung dari browser setelah deployment HTTPS.
 
 ## Lisensi
 
