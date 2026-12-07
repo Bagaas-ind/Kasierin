@@ -30,6 +30,21 @@ class StoreTeamManagementTest extends TestCase
         ]);
     }
 
+
+    public function test_owner_settings_page_renders_team_management(): void
+    {
+        $store = Store::create(['name' => 'Toko Pengaturan', 'slug' => 'toko-pengaturan-team']);
+        $owner = User::create([
+            'store_id' => $store->id, 'name' => 'Owner Pengaturan', 'email' => 'owner-settings@example.test',
+            'password' => 'Password123', 'role' => 'owner', 'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->get('/modul/settings')
+            ->assertOk()
+            ->assertSee('Manajemen tim')
+            ->assertSee('Buat akun Admin dan Kasir');
+    }
+
     public function test_cashier_cannot_create_staff_accounts(): void
     {
         $store = Store::create(['name' => 'Toko Kasir', 'slug' => 'toko-kasir-team']);
