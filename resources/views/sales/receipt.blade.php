@@ -23,6 +23,7 @@
     <div class="meta"><span>No. Transaksi</span><strong>{{ $sale->invoice_number }}</strong></div>
     <div class="meta"><span>Tanggal</span><strong>{{ optional($sale->sold_at)->format('d/m/Y H:i') ?? $sale->created_at->format('d/m/Y H:i') }}</strong></div>
     <div class="meta"><span>Pelanggan</span><strong>{{ $sale->customer_name ?: 'Pelanggan umum' }}</strong></div>
+    @if($sale->customer_phone)<div class="meta"><span>Telepon</span><strong>{{ $sale->customer_phone }}</strong></div>@endif
     <div class="meta"><span>Status</span><span class="status {{ $sale->status === 'refunded' ? 'refunded' : '' }}">{{ $sale->status === 'refunded' ? 'REFUND' : 'LUNAS' }}</span></div>
     <hr class="rule">
     <table>
