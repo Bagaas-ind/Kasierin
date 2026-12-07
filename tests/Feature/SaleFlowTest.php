@@ -31,7 +31,7 @@ class SaleFlowTest extends TestCase {
  public function test_refund_restores_stock(): void {
   $user=User::create(['name'=>'Owner Test','email'=>'owner@example.com','password'=>bcrypt('password'),'role'=>'owner','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-002','name'=>'Produk Refund','unit'=>'pcs','cost_price'=>5000,'selling_price'=>10000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
-  $this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>10000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $this->loginWithPosPin($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>10000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
   $sale=Sale::latest('id')->first();
   $this->actingAs($user)->post(route('sales.refund',$sale),['reason'=>'Test refund'])->assertRedirect();
   $this->assertDatabaseHas('sales',['id'=>$sale->id,'status'=>'refunded']);
