@@ -53,7 +53,7 @@ class DatabaseBackupService
             $process->setEnv(['MYSQL_PWD' => $db['password'] ?? '']);
             $process->setTimeout(1800);
             $process->run(function ($type, $buffer) use ($handle) {
-                if ($type === Process::OUT || $type === Process::ERR) fwrite($handle, $buffer);
+                if ($type === Process::OUT) fwrite($handle, $buffer);
             });
             if (!$process->isSuccessful()) throw new RuntimeException('Backup gagal. Periksa MySQL dan ketersediaan mysqldump.');
         } catch (\Throwable $e) {
