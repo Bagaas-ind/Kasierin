@@ -35,9 +35,9 @@ class StoreModuleController extends Controller
             ],
             'reports' => [
                 'salesTotal' => DB::table('sales')->where('store_id', $storeId)->where('status','completed')->sum('total'),
-                'transactionCount' => DB::table('sales')->where('status','completed')->count(),
+                'transactionCount' => DB::table('sales')->where('store_id', $storeId)->where('status','completed')->count(),
                 'itemsSold' => DB::table('sale_items')->join('sales','sales.id','=','sale_items.sale_id')->where('sales.store_id', $storeId)->where('sales.status','completed')->sum('sale_items.quantity'),
-                'bestSellers' => DB::table('sale_items')->join('sales','sales.id','=','sale_items.sale_id')->where('sales.status','completed')->select('product_name',DB::raw('SUM(quantity) as qty'),DB::raw('SUM(line_total) as revenue'))->groupBy('product_name')->orderByDesc('qty')->limit(10)->get(),
+                'bestSellers' => DB::table('sale_items')->join('sales','sales.id','=','sale_items.sale_id')->where('sales.store_id', $storeId)->where('sales.status','completed')->select('product_name',DB::raw('SUM(quantity) as qty'),DB::raw('SUM(line_total) as revenue'))->groupBy('product_name')->orderByDesc('qty')->limit(10)->get(),
                 'daily' => DB::table('sales')->where('store_id', $storeId)->selectRaw('DATE(sold_at) as day, SUM(total) as revenue, COUNT(*) as count')->where('status','completed')->where('sold_at','>=',now()->subDays(6)->startOfDay())->groupByRaw('DATE(sold_at)')->orderBy('day')->get(),
             ],
             'customers' => ['rows' => DB::table('customers')->where('store_id', $storeId)->latest()->paginate(25)],
