@@ -19,15 +19,15 @@
 <div class="card p-3"><div class="table-responsive"><table class="table"><thead><tr><th>NAMA</th><th>TELEPON</th>@if($module==='customers')<th>CATATAN</th>@else<th>EMAIL</th><th>ALAMAT</th>@endif<th>DIBUAT</th></tr></thead><tbody>@forelse($rows as $r)<tr><td>{{ $r->name }}</td><td>{{ $r->phone ?: '-' }}</td>@if($module==='customers')<td>{{ $r->notes ?: '-' }}</td>@else<td>{{ $r->email ?: '-' }}</td><td>{{ $r->address ?: '-' }}</td>@endif<td>{{ \Carbon\Carbon::parse($r->created_at)->format('d/m/Y') }}</td></tr>@empty<tr><td colspan="5">Belum ada data.</td></tr>@endforelse</tbody></table></div>{{ $rows->links() }}</div>
 @else
 <div class="card p-4 mb-3"><h5>Profil akun</h5><p class="text-secondary">Ubah nama dan email akun yang sedang masuk.</p><form method="post" action="{{ route('modules.save',$module) }}" class="row g-3">@csrf<div class="col-md-6"><label class="form-label">Nama</label><input name="name" class="form-control" value="{{ auth()->user()->name }}" required></div><div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ auth()->user()->email }}" required></div><div><button class="btn btn-primary">Simpan profil</button></div></form></div>
-<div class="card p-4"><div class="d-flex align-items-start justify-content-between gap-3 mb-3"><div><h5 class="mb-1">Keamanan POS</h5><p class="text-secondary mb-0">PIN 6 digit diperlukan setiap kali sesi kasir dikunci atau kedaluwarsa (8 jam).</p></div><span class="badge {{ auth()->user()->pos_pin ? 'text-bg-success' : 'text-bg-warning' }}">{{ auth()->user()->pos_pin ? 'PIN aktif' : 'Belum diatur' }}</span></div>
+<div class="card p-4"><div class="d-flex align-items-start justify-content-between gap-3 mb-3"><div><h5 class="mb-1">Keamanan POS</h5><p class="text-secondary mb-0">PIN 6 digit diperlukan setiap kali akses POS dikunci atau kedaluwarsa (8 jam).</p></div><span class="badge {{ auth()->user()->pos_pin ? 'text-bg-success' : 'text-bg-warning' }}">{{ auth()->user()->pos_pin ? 'PIN aktif' : 'Belum diatur' }}</span></div>
 <form method="POST" action="{{ route('pos-pin.update') }}" class="row g-3">
 @csrf
 <div class="col-md-6"><label class="form-label">PIN baru (6 digit)</label><input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" class="form-control" placeholder="Masukkan 6 angka" required></div>
 <div class="col-md-6"><label class="form-label">Konfirmasi PIN</label><input type="password" name="pin_confirmation" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" class="form-control" placeholder="Ulangi PIN" required></div>
 <div class="col-md-6"><label class="form-label">Password akun saat ini</label><input type="password" name="current_password" autocomplete="current-password" class="form-control" required></div>
-<div class="col-12"><button class="btn btn-primary"><i class="bi bi-shield-check me-1"></i> Simpan PIN Kasir</button></div>
+<div class="col-12"><button class="btn btn-primary"><i class="bi bi-shield-check me-1"></i> Simpan PIN POS</button></div>
 </form>
-@if(auth()->user()->pos_pin)<hr><form method="POST" action="{{ route('pos-pin.lock') }}">@csrf<button class="btn btn-outline-secondary"><i class="bi bi-lock me-1"></i> Kunci sesi kasir sekarang</button></form>@endif
+@if(auth()->user()->pos_pin)<hr><form method="POST" action="{{ route('pos-pin.lock') }}">@csrf<button class="btn btn-outline-secondary"><i class="bi bi-lock me-1"></i> Kunci akses POS sekarang</button></form>@endif
 </div>
 @endif
 @endsection
