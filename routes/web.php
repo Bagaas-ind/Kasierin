@@ -25,7 +25,7 @@ Route::middleware('auth')->group(function(){
  Route::middleware('role:owner,admin')->group(function(){Route::resource('products',ProductController::class)->except(['show']);});
  Route::get('/sales/{sale}/receipt',[SaleController::class,'receipt'])->name('sales.receipt');
  Route::post('/sales/{sale}/refund',[SaleController::class,'refund'])->middleware('role:owner,admin')->name('sales.refund');
- Route::get('/reports/export',[StoreModuleController::class,'exportReport'])->middleware('role:owner,admin')->name('reports.export');
+ Route::get('/reports/export',[StoreModuleController::class,'exportReport'])->middleware('role:owner,admin')->name('reports.export');\n Route::middleware('role:owner,admin')->prefix('backups')->name('backups.')->controller(DatabaseBackupController::class)->group(function(){\n  Route::get('/', 'index')->name('index');\n  Route::post('/', 'create')->middleware('throttle:3,1')->name('create');\n  Route::post('/restore', 'restore')->middleware('throttle:2,1')->name('restore');\n  Route::get('/{filename}', 'download')->name('download');\n  Route::delete('/{filename}', 'destroy')->name('destroy');\n });
  Route::get('/purchases',[PurchaseController::class,'index'])->middleware('role:owner,admin')->name('purchases.index');
  Route::post('/purchases',[PurchaseController::class,'store'])->middleware('role:owner,admin')->name('purchases.store');
 });
