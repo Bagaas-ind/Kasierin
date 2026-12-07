@@ -21,21 +21,58 @@ class SaleController extends Controller
 
     public function refund(Request $request, Sale $sale)
     {
-        $data = $request->validate(['reason' => ['required','string','max:500']]);
-        if ($sale->status !== 'completed') return back()->with('error','Transaksi ini sudah tidak dapat direfund.');
+        $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
         DB::transaction(function () use ($sale, $data, $request) {
-            $sale->load('items');
-            foreach ($sale->items as $item) {
-                if (!$item->product_id) continue;
-                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
-                if (!$product) continue;
-                $before=(int)$product->stock; $after=$before+(int)$item->quantity;
-                $product->update(['stock'=>$after]);
-                DB::table('stock_movements')->insert(['product_id'=>$product->id,'type'=>'refund','quantity'=>(int)$item->quantity,'stock_before'=>$before,'stock_after'=>$after,'reference'=>$sale->invoice_number,'notes'=>'Refund: '.$data['reason'],'created_at'=>now(),'updated_at'=>now()]);
+            // Lock the sale row so two concurrent refund requests cannot restore stock twice.
+            $lockedSale = Sale::whereKey($sale->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedSale->status !== 'completed') {
+                throw ValidationException::withMessages([
+                    'refund' => 'Transaksi ini sudah tidak dapat direfund.',
+                ]);
             }
-            $sale->update(['status'=>'refunded','refunded_at'=>now(),'refunded_by'=>$request->user()->id,'refund_reason'=>$data['reason']]);
+
+            $lockedSale->load('items');
+
+            foreach ($lockedSale->items as $item) {
+                if (!$item->product_id) {
+                    continue;
+                }
+
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+
+                if (!$product) {
+                    continue;
+                }
+
+                $before = (int) $product->stock;
+                $after = $before + (int) $item->quantity;
+
+                $product->update(['stock' => $after]);
+
+                DB::table('stock_movements')->insert([
+                    'product_id' => $product->id,
+                    'type' => 'refund',
+                    'quantity' => (int) $item->quantity,
+                    'stock_before' => $before,
+                    'stock_after' => $after,
+                    'reference' => $lockedSale->invoice_number,
+                    'notes' => 'Refund: '.$data['reason'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            $lockedSale->update([
+                'status' => 'refunded',
+                'refunded_at' => now(),
+                'refunded_by' => $request->user()->id,
+                'refund_reason' => $data['reason'],
+            ]);
         });
-        return back()->with('success','Transaksi berhasil direfund dan stok dikembalikan.');
+
+        return back()->with('success', 'Transaksi berhasil direfund dan stok dikembalikan.');
     }
 
     public function store(Request $request): JsonResponse
