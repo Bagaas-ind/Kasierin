@@ -11,7 +11,7 @@ class SaleFlowTest extends TestCase {
   $user=User::create(['name'=>'Kasir Test','email'=>'test@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-001','name'=>'Produk Test','unit'=>'pcs','cost_price'=>5000,'selling_price'=>10000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
   $response=$this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'discount'=>0,'items'=>[['product_id'=>$product->id,'quantity'=>2]]]);
-  $response->assertCreated()->assertJsonPath('sale.total',20000);
+  $response->assertCreated()->assertJsonPath('sale.total',20000)->assertJsonStructure(['sale'=>['receipt_url']]);
   $this->assertDatabaseHas('sales',['status'=>'completed','total'=>20000]);
   $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
   $this->assertDatabaseHas('stock_movements',['product_id'=>$product->id,'type'=>'sale','quantity'=>-2]);
@@ -24,5 +24,12 @@ class SaleFlowTest extends TestCase {
   $this->actingAs($user)->post(route('sales.refund',$sale),['reason'=>'Test refund'])->assertRedirect();
   $this->assertDatabaseHas('sales',['id'=>$sale->id,'status'=>'refunded']);
   $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>5]);
+ }
+ public function test_receipt_page_displays_sale_and_print_action(): void {
+  $user=User::create(['name'=>'Kasir Struk','email'=>'receipt@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
+  $product=Product::create(['sku'=>'TEST-003','name'=>'Kopi Susu','unit'=>'cup','cost_price'=>5000,'selling_price'=>15000,'stock'=>4,'minimum_stock'=>1,'is_active'=>true]);
+  $this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $sale=Sale::latest('id')->firstOrFail();
+  $this->get(route('sales.receipt',$sale))->assertOk()->assertSee('Kopi Susu')->assertSee($sale->invoice_number)->assertSee('Cetak Struk');
  }
 }
