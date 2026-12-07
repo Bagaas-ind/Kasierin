@@ -55,7 +55,6 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Backup database | Pembuatan, unduh, hapus, dan restore backup SQL untuk Owner/Admin |
 | PWA | Dapat dipasang dari browser pada perangkat yang mendukung; halaman offline informatif, transaksi tetap memerlukan koneksi |
 | Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
-| Aplikasi mobile | PWA dengan manifest, ikon, service worker, dan prompt instalasi |
 
 ### Role pengguna
 
