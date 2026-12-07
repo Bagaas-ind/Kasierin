@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
-use Symfony\\Component\\Process\\Process;
+use Symfony\Component\Process\Process;
 
 class DatabaseBackupService
 {
@@ -14,7 +14,7 @@ class DatabaseBackupService
         if ($configured && is_file($configured)) return $configured;
 
         $candidates = PHP_OS_FAMILY === 'Windows'
-            ? ['C:\\\\xampp\\\\mysql\\\\bin\\\\'.$fallback.'.exe', 'C:\\\\laragon\\\\bin\\\\mysql\\\\'.$fallback.'.exe']
+            ? ['C:\\xampp\\mysql\\bin\\'.$fallback.'.exe', 'C:\\laragon\\bin\\mysql\\'.$fallback.'.exe']
             : ['/usr/bin/'.$fallback, '/usr/local/bin/'.$fallback];
 
         foreach ($candidates as $candidate) if (is_file($candidate)) return $candidate;
@@ -54,7 +54,7 @@ class DatabaseBackupService
         if (!$handle) throw new RuntimeException('Tidak dapat membuat file backup.');
 
         try {
-            fwrite($handle, "-- KASIERIN_DATABASE_BACKUP v1\\n-- Generated: ".now()->toIso8601String()."\\n");
+            fwrite($handle, "-- KASIERIN_DATABASE_BACKUP v1\n-- Generated: ".now()->toIso8601String()."\n");
             $process = new Process([...$this->command($this->binary('dump_binary', 'mysqldump'), $db),
                 '--single-transaction', '--no-tablespaces', '--routines', '--triggers', '--hex-blob', $db['database']]);
             $process->setEnv(['MYSQL_PWD' => $db['password'] ?? '']);
@@ -63,7 +63,7 @@ class DatabaseBackupService
                 if ($type === Process::OUT) fwrite($handle, $buffer);
             });
             if (!$process->isSuccessful()) throw $this->processFailure('Backup', $process);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             fclose($handle);
             @unlink($absolute);
             throw $e;
