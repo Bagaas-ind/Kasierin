@@ -4,13 +4,25 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 class SaleFlowTest extends TestCase {
  use RefreshDatabase;
+
+    private function loginWithPosPin(User $user): static
+    {
+        $user->forceFill(['pos_pin' => Hash::make('123456')])->save();
+
+        return $this->withSession([
+            'pos_pin_verified_user_id' => $user->id,
+            'pos_pin_verified_at' => now()->timestamp,
+        ])->actingAs($user);
+    }
+
  public function test_cash_sale_reduces_stock_and_creates_sale(): void {
   $user=User::create(['name'=>'Kasir Test','email'=>'test@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-001','name'=>'Produk Test','unit'=>'pcs','cost_price'=>5000,'selling_price'=>10000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
-  $response=$this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'discount'=>0,'customer_name'=>'Pembeli Test','customer_phone'=>'081234567890','items'=>[['product_id'=>$product->id,'quantity'=>2]]]);
+  $response=$this->loginWithPosPin($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'discount'=>0,'customer_name'=>'Pembeli Test','customer_phone'=>'081234567890','items'=>[['product_id'=>$product->id,'quantity'=>2]]]);
   $response->assertCreated()->assertJsonPath('sale.total',20000)->assertJsonStructure(['sale'=>['receipt_url']]);
   $this->assertDatabaseHas('sales',['status'=>'completed','total'=>20000,'cashier_id'=>$user->id,'customer_phone'=>'081234567890']);
   $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
@@ -35,7 +47,7 @@ class SaleFlowTest extends TestCase {
  public function test_refunded_sale_cannot_be_refunded_twice(): void {
   $owner=User::create(['name'=>'Owner Refund','email'=>'owner-twice@example.com','password'=>bcrypt('password'),'role'=>'owner','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-004','name'=>'Produk Sekali Refund','unit'=>'pcs','cost_price'=>4000,'selling_price'=>9000,'stock'=>3,'minimum_stock'=>1,'is_active'=>true]);
-  $this->actingAs($owner)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>9000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $this->loginWithPosPin($owner)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>9000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
   $sale=Sale::latest('id')->firstOrFail();
   $this->post(route('sales.refund',$sale),['reason'=>'Refund pertama'])->assertRedirect();
   $this->post(route('sales.refund',$sale),['reason'=>'Refund kedua'])->assertSessionHasErrors('refund');
