@@ -10,7 +10,7 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'is_active'];
+    protected $fillable = ['store_id', 'name', 'email', 'password', 'role', 'is_active'];
 
     protected $hidden = ['password', 'remember_token', 'pos_pin'];
 
@@ -21,7 +21,7 @@ class User extends Authenticatable
 
     public const ROLES = ['owner' => 'Owner', 'admin' => 'Admin', 'kasir' => 'Kasir'];
 
-    public function hasRole(string|array $roles): bool
+    public function store(): BelongsTo\n    {\n        return $this->belongsTo(Store::class);\n    }\n\n    public function hasRole(string|array $roles): bool
     {
         return in_array($this->role, (array) $roles, true);
     }
