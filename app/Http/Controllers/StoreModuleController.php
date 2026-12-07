@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -69,7 +70,7 @@ class StoreModuleController extends Controller
                 (float) $sale->total,
                 (float) $sale->paid_amount,
                 (float) $sale->change_amount,
-                $sale->sold_at,
+                Date::PHPToExcel(\Carbon\Carbon::parse($sale->sold_at)),
             ], null, 'A' . $rowNumber);
             $rowNumber++;
         }
