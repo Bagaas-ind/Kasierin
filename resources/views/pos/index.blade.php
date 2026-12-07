@@ -31,7 +31,7 @@
   try{
    const response=await fetch('{{ route('sales.store') }}',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({customer_name:document.getElementById('customerName').value,payment_method:document.getElementById('paymentMethod').value,paid_amount:received,discount:disc,items:Array.from(cart.values()).map(p=>({product_id:p.id,quantity:p.qty}))})});
    const payload=await response.json();if(!response.ok)throw new Error(payload.message||Object.values(payload.errors||{}).flat().join(' ')||'Transaksi gagal.');
-   document.getElementById('posMessage').innerHTML='Transaksi <strong>'+payload.sale.invoice_number+'</strong> berhasil. Total '+fmt(payload.sale.total)+', kembalian '+fmt(payload.sale.change_amount)+'.';
+   const message=document.getElementById('posMessage');message.replaceChildren();const success=document.createElement('div');success.className='text-success';success.textContent='Transaksi '+payload.sale.invoice_number+' berhasil. Total '+fmt(payload.sale.total)+', kembalian '+fmt(payload.sale.change_amount)+'.';const receipt=document.createElement('a');receipt.href=payload.sale.receipt_url;receipt.target='_blank';receipt.rel='noopener';receipt.className='btn btn-sm btn-outline-primary mt-2';receipt.textContent='Lihat / Cetak Struk';message.append(success,receipt);
    cart.clear();discount.value=0;paid.value='';render();
   }catch(err){document.getElementById('posMessage').textContent=err.message;}
   finally{button.disabled=!cart.size;button.textContent='Simpan transaksi';}
