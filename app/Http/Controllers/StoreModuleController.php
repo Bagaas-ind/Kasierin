@@ -17,7 +17,9 @@ class StoreModuleController extends Controller
         }
 
         $data = match ($module) {
-            'transactions' => ['rows' => DB::table('sales')->latest('sold_at')->paginate(25)],
+            'transactions' => ['rows' => DB::table('sales')
+                ->when(!request()->user()->hasRole(['owner', 'admin']), fn ($query) => $query->where('cashier_id', request()->user()->id))
+                ->latest('sold_at')->paginate(25)],
             'inventory' => [
                 'rows' => DB::table('products')->orderBy('name')->paginate(30),
                 'lowStock' => DB::table('products')->where('is_active',true)->whereColumn('stock','<=','minimum_stock')->count(),
