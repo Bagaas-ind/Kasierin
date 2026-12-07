@@ -44,7 +44,7 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Dashboard | Ringkasan operasional dan informasi transaksi |
 | Kasir / POS | Halaman kasir untuk alur penjualan |
 | Produk | Pengelolaan data produk |
-| Transaksi | Pencatatan transaksi, riwayat, dan struk yang dapat dicetak |
+| Transaksi | Pencatatan transaksi, riwayat, struk cetak, serta data kasir dan telepon pelanggan |
 | Inventori | Penyesuaian stok dan catatan pergerakan stok dari penjualan, refund, dan pembelian |
 | Laporan | Ringkasan penjualan, produk terlaris, dan ekspor laporan CSV |
 | Pelanggan | Data pelanggan |
@@ -278,6 +278,8 @@ Cakupan test saat ini meliputi:
 - Penyesuaian stok keluar ditolak jika jumlahnya melebihi stok tersedia.
 - Kasir tidak dapat membuat pembelian supplier.
 - Refund kedua untuk transaksi yang sudah direfund ditolak agar stok tidak dikembalikan dua kali.
+- Kasir hanya dapat membuka struk transaksi miliknya; Owner/Admin dapat mengakses seluruh struk.
+- Nomor telepon pelanggan disimpan pada transaksi dan ditampilkan di struk jika diisi.
 
 Cakupan ini belum mewakili seluruh aplikasi. Pengujian dashboard, seluruh validasi form, seluruh kombinasi role, laporan secara detail, serta skenario transaksi bersamaan pada database produksi masih perlu diperluas. Pengujian juga harus dijalankan pada lingkungan lokal sebelum perubahan dianggap terverifikasi.
 
@@ -321,6 +323,7 @@ Sebelum deployment publik:
 - Gunakan password kuat dan akun production tersendiri.
 - Jangan publikasikan kredensial akun owner.
 - Batasi akses berdasarkan role dan uji setiap endpoint.
+- Akses struk transaksi dibatasi berdasarkan kasir pembuat transaksi atau role Owner/Admin.
 - Gunakan database terpisah untuk demo dan produksi.
 - Siapkan backup database secara berkala.
 - Jalankan migration setelah backup dan tinjau dampaknya.
