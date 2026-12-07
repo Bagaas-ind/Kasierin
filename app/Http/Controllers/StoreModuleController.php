@@ -3,6 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -41,13 +46,64 @@ class StoreModuleController extends Controller
 
     public function exportReport()
     {
-        $rows = DB::table('sales')->where('status','completed')->orderBy('sold_at')->get();
-        return response()->streamDownload(function() use ($rows) {
-            $out=fopen('php://output','w');
-            fputcsv($out,['Invoice','Pelanggan','Metode','Subtotal','Diskon','Total','Dibayar','Kembalian','Waktu']);
-            foreach($rows as $r) fputcsv($out,[$r->invoice_number,$r->customer_name,$r->payment_method,$r->subtotal,$r->discount,$r->total,$r->paid_amount,$r->change_amount,$r->sold_at]);
-            fclose($out);
-        },'kasierin-laporan-penjualan-'.now()->format('Ymd-His').'.csv',['Content-Type'=>'text/csv; charset=UTF-8']);
+        $rows = DB::table('sales')
+            ->where('status', 'completed')
+            ->orderBy('sold_at')
+            ->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Laporan Penjualan');
+
+        $headers = ['Invoice', 'Pelanggan', 'Metode Pembayaran', 'Subtotal', 'Diskon', 'Total', 'Dibayar', 'Kembalian', 'Waktu'];
+        $sheet->fromArray($headers, null, 'A1');
+
+        $rowNumber = 2;
+        foreach ($rows as $sale) {
+            $sheet->fromArray([
+                $sale->invoice_number,
+                $sale->customer_name ?: 'Pelanggan umum',
+                $sale->payment_method,
+                (float) $sale->subtotal,
+                (float) $sale->discount,
+                (float) $sale->total,
+                (float) $sale->paid_amount,
+                (float) $sale->change_amount,
+                $sale->sold_at,
+            ], null, 'A' . $rowNumber);
+            $rowNumber++;
+        }
+
+        $lastRow = max(1, $rowNumber - 1);
+        $sheet->getStyle('A1:I1')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '263449']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(26);
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter('A1:I' . $lastRow);
+
+        foreach (['A' => 22, 'B' => 24, 'C' => 22, 'D' => 16, 'E' => 16, 'F' => 16, 'G' => 16, 'H' => 16, 'I' => 22] as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        if ($lastRow >= 2) {
+            $sheet->getStyle('D2:H' . $lastRow)->getNumberFormat()->setFormatCode('"Rp" #,##0');
+            $sheet->getStyle('I2:I' . $lastRow)->getNumberFormat()->setFormatCode('dd/mm/yyyy hh:mm');
+            $sheet->getStyle('A1:I' . $lastRow)->getBorders()->getBottom()->setBorderStyle(Border::BORDER_HAIR);
+        }
+
+        $filename = 'kasierin-laporan-penjualan-' . now()->format('Ymd-His') . '.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+            $spreadsheet->disconnectWorksheets();
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0, no-cache, must-revalidate',
+        ]);
     }
 
     public function save(Request $request, string $module)
