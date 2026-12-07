@@ -15,7 +15,7 @@ class PosPinController extends Controller
     {
         if (! $request->user()->pos_pin) {
             return redirect()->route('modules.show', 'settings')
-                ->with('error', 'Buat PIN Kasir terlebih dahulu di Pengaturan akun.');
+                ->with('error', 'Buat PIN POS terlebih dahulu di Pengaturan akun.');
         }
 
         return view('auth.pos-pin');
@@ -66,13 +66,13 @@ class PosPinController extends Controller
         $request->session()->forget(['pos_pin_verified_at', 'pos_pin_verified_user_id']);
 
         return redirect()->route('modules.show', 'settings')
-            ->with('success', 'PIN Kasir berhasil disimpan. Gunakan PIN 6 digit untuk membuka POS.');
+            ->with('success', 'PIN POS berhasil disimpan. Gunakan PIN 6 digit untuk membuka POS.');
     }
 
     public function lock(Request $request): RedirectResponse
     {
         $request->session()->forget(['pos_pin_verified_at', 'pos_pin_verified_user_id']);
 
-        return redirect()->route('pos-pin.unlock')->with('success', 'Sesi kasir berhasil dikunci.');
+        return redirect()->route('pos-pin.unlock')->with('success', 'Akses POS berhasil dikunci.');
     }
 }
