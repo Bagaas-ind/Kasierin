@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Services\DatabaseBackupService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
+use App\\Services\\DatabaseBackupService;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Validation\\ValidationException;
 use RuntimeException;
 use Throwable;
 
@@ -28,13 +28,13 @@ class DatabaseBackupController extends Controller
             return back()->with('success', 'Backup berhasil dibuat: '.basename($path));
         } catch (Throwable $e) {
             report($e);
-            return back()->with('error', $e instanceof RuntimeException ? $e->getMessage() : 'Backup gagal dibuat. Periksa konfigurasi server.');
+            return back()->with('error', 'Backup gagal. Detail teknis tercatat di storage/logs/laravel.log.');
         }
     }
 
     public function download(string $filename)
     {
-        abort_unless(preg_match('/^kasierin-[0-9]{8}-[0-9]{6}-[a-zA-Z0-9]{6}\.sql$/', $filename), 404);
+        abort_unless(preg_match('/^kasierin-[0-9]{8}-[0-9]{6}-[a-zA-Z0-9]{6}\\.sql$/', $filename), 404);
         $path = 'backups/'.$filename;
         abort_unless(Storage::disk('local')->exists($path), 404);
         return Storage::disk('local')->download($path, $filename, ['Content-Type' => 'application/sql']);
@@ -42,7 +42,7 @@ class DatabaseBackupController extends Controller
 
     public function destroy(string $filename)
     {
-        abort_unless(preg_match('/^kasierin-[0-9]{8}-[0-9]{6}-[a-zA-Z0-9]{6}\.sql$/', $filename), 404);
+        abort_unless(preg_match('/^kasierin-[0-9]{8}-[0-9]{6}-[a-zA-Z0-9]{6}\\.sql$/', $filename), 404);
         Storage::disk('local')->delete('backups/'.$filename);
         return back()->with('success', 'File backup dihapus.');
     }
@@ -65,7 +65,7 @@ class DatabaseBackupController extends Controller
             return back()->with('success', 'Restore database selesai. Silakan periksa data sebelum melanjutkan operasional.');
         } catch (Throwable $e) {
             report($e);
-            return back()->with('error', $e instanceof RuntimeException ? $e->getMessage() : 'Restore gagal. Periksa file dan konfigurasi database.');
+            return back()->with('error', 'Restore gagal. Detail teknis tercatat di storage/logs/laravel.log.');
         }
     }
 }
