@@ -30,6 +30,7 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 - [Menjalankan Aplikasi](#menjalankan-aplikasi)
 - [Struktur Aplikasi](#struktur-aplikasi)
 - [Status Pengembangan](#status-pengembangan)
+- [Pengujian](#pengujian)
 - [Deploy dan Demo Online](#deploy-dan-demo-online)
 - [Keamanan](#keamanan)
 - [Kontribusi](#kontribusi)
@@ -43,11 +44,11 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Dashboard | Ringkasan operasional dan informasi transaksi |
 | Kasir / POS | Halaman kasir untuk alur penjualan |
 | Produk | Pengelolaan data produk |
-| Transaksi | Pencatatan dan daftar transaksi |
-| Inventori | Penyesuaian stok dan catatan pergerakan stok |
-| Laporan | Ringkasan penjualan dan informasi produk terlaris |
+| Transaksi | Pencatatan transaksi, riwayat, dan struk yang dapat dicetak |
+| Inventori | Penyesuaian stok dan catatan pergerakan stok dari penjualan, refund, dan pembelian |
+| Laporan | Ringkasan penjualan, produk terlaris, dan ekspor laporan CSV |
 | Pelanggan | Data pelanggan |
-| Supplier | Data supplier |
+| Supplier | Data supplier dan pencatatan pembelian stok dari supplier |
 | Pengaturan | Pengaturan profil akun |
 | Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
 
@@ -250,9 +251,28 @@ Kasierin masih terus dikembangkan. Berikut ringkasan status berdasarkan implemen
 | Riwayat transaksi dan laporan | Modul tersedia; kelengkapan filter dan validasi hasil perlu diuji |
 | Pelanggan dan supplier | Pengelolaan dasar tersedia; kelengkapan edit/hapus perlu ditinjau |
 | Pengaturan profil | Pembaruan profil akun tersedia |
-| Struk, pembatalan/refund, ekspor laporan, pembelian supplier | Belum diklaim selesai |
+| Struk transaksi | Implementasi tersedia; layout cetak ditujukan untuk printer thermal 80 mm dan perlu diuji pada perangkat nyata |
+| Refund | Refund penuh tersedia untuk Owner/Admin; stok dikembalikan dan pergerakan stok dicatat |
+| Pembelian supplier | Pencatatan pembelian tersedia; alur saat ini mencatat satu produk per transaksi pembelian |
+| Ekspor laporan | Ekspor CSV tersedia; format Excel belum tersedia |
 
 Daftar ini sengaja dibuat transparan. Jangan menganggap sebuah modul siap produksi hanya karena halaman atau tombolnya sudah tersedia. Pengujian validasi, otorisasi, konsistensi stok, dan keamanan tetap diperlukan.
+
+## Pengujian
+
+Jalankan feature test dari root repository:
+
+```bash
+php artisan test
+```
+
+Cakupan test saat ini meliputi:
+- Checkout menyimpan transaksi dan mengurangi stok.
+- Refund mengembalikan stok.
+- Halaman struk menampilkan detail transaksi dan tombol cetak.
+- Respons checkout menyertakan URL struk.
+
+Cakupan ini belum mewakili seluruh aplikasi. Pengujian role/middleware, pembelian supplier, laporan, validasi input, dan kondisi transaksi bersamaan masih perlu ditambahkan. Jalankan test pada lingkungan lokal sebelum menganggap perubahan siap digunakan.
 
 ## Deploy dan Demo Online
 
