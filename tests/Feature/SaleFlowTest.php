@@ -10,9 +10,9 @@ class SaleFlowTest extends TestCase {
  public function test_cash_sale_reduces_stock_and_creates_sale(): void {
   $user=User::create(['name'=>'Kasir Test','email'=>'test@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
   $product=Product::create(['sku'=>'TEST-001','name'=>'Produk Test','unit'=>'pcs','cost_price'=>5000,'selling_price'=>10000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
-  $response=$this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'discount'=>0,'items'=>[['product_id'=>$product->id,'quantity'=>2]]]);
+  $response=$this->actingAs($user)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>20000,'discount'=>0,'customer_name'=>'Pembeli Test','customer_phone'=>'081234567890','items'=>[['product_id'=>$product->id,'quantity'=>2]]]);
   $response->assertCreated()->assertJsonPath('sale.total',20000)->assertJsonStructure(['sale'=>['receipt_url']]);
-  $this->assertDatabaseHas('sales',['status'=>'completed','total'=>20000]);
+  $this->assertDatabaseHas('sales',['status'=>'completed','total'=>20000,'cashier_id'=>$user->id,'customer_phone'=>'081234567890']);
   $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
   $this->assertDatabaseHas('stock_movements',['product_id'=>$product->id,'type'=>'sale','quantity'=>-2]);
  }
@@ -41,6 +41,15 @@ class SaleFlowTest extends TestCase {
   $this->post(route('sales.refund',$sale),['reason'=>'Refund kedua'])->assertSessionHasErrors('refund');
   $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
   $this->assertDatabaseCount('stock_movements',2);
+ }
+
+ public function test_cashier_cannot_view_another_cashiers_receipt(): void {
+  $owner=User::create(['name'=>'Owner Create','email'=>'owner-create@example.com','password'=>bcrypt('password'),'role'=>'owner','is_active'=>true]);
+  $cashier=User::create(['name'=>'Cashier Other','email'=>'cashier-other@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
+  $product=Product::create(['sku'=>'TEST-005','name'=>'Produk Privat','unit'=>'pcs','cost_price'=>3000,'selling_price'=>8000,'stock'=>2,'minimum_stock'=>1,'is_active'=>true]);
+  $this->actingAs($owner)->postJson(route('sales.store'),['payment_method'=>'Tunai','paid_amount'=>8000,'items'=>[['product_id'=>$product->id,'quantity'=>1]]])->assertCreated();
+  $sale=Sale::latest('id')->firstOrFail();
+  $this->actingAs($cashier)->get(route('sales.receipt',$sale))->assertForbidden();
  }
 
 }
