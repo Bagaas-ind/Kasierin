@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use Illuminate\Support\Facades\Storage;
+use Illuminate\\Support\\Facades\\Storage;
 use RuntimeException;
-use Symfony\Component\Process\Process;
+use Symfony\\Component\\Process\\Process;
 
 class DatabaseBackupService
 {
@@ -14,7 +14,7 @@ class DatabaseBackupService
         if ($configured && is_file($configured)) return $configured;
 
         $candidates = PHP_OS_FAMILY === 'Windows'
-            ? ['C:\\xampp\\mysql\\bin\\'.$fallback.'.exe', 'C:\\laragon\\bin\\mysql\\'.$fallback.'.exe']
+            ? ['C:\\\\xampp\\\\mysql\\\\bin\\\\'.$fallback.'.exe', 'C:\\\\laragon\\\\bin\\\\mysql\\\\'.$fallback.'.exe']
             : ['/usr/bin/'.$fallback, '/usr/local/bin/'.$fallback];
 
         foreach ($candidates as $candidate) if (is_file($candidate)) return $candidate;
@@ -36,6 +36,13 @@ class DatabaseBackupService
             '--user='.($db['username'] ?? ''), '--default-character-set=utf8mb4'];
     }
 
+    private function processFailure(string $operation, Process $process): RuntimeException
+    {
+        $detail = trim($process->getErrorOutput());
+        if ($detail === '') $detail = trim($process->getOutput());
+        return new RuntimeException($operation.' gagal (exit '.$process->getExitCode().'). '.($detail !== '' ? $detail : 'Tidak ada detail error dari proses MySQL.'));
+    }
+
     public function create(): string
     {
         $db = $this->connection();
@@ -47,7 +54,7 @@ class DatabaseBackupService
         if (!$handle) throw new RuntimeException('Tidak dapat membuat file backup.');
 
         try {
-            fwrite($handle, "-- KASIERIN_DATABASE_BACKUP v1\n-- Generated: ".now()->toIso8601String()."\n");
+            fwrite($handle, "-- KASIERIN_DATABASE_BACKUP v1\\n-- Generated: ".now()->toIso8601String()."\\n");
             $process = new Process([...$this->command($this->binary('dump_binary', 'mysqldump'), $db),
                 '--single-transaction', '--no-tablespaces', '--routines', '--triggers', '--hex-blob', $db['database']]);
             $process->setEnv(['MYSQL_PWD' => $db['password'] ?? '']);
@@ -55,8 +62,8 @@ class DatabaseBackupService
             $process->run(function ($type, $buffer) use ($handle) {
                 if ($type === Process::OUT) fwrite($handle, $buffer);
             });
-            if (!$process->isSuccessful()) throw new RuntimeException('Backup gagal. Periksa MySQL dan ketersediaan mysqldump.');
-        } catch (\Throwable $e) {
+            if (!$process->isSuccessful()) throw $this->processFailure('Backup', $process);
+        } catch (\\Throwable $e) {
             fclose($handle);
             @unlink($absolute);
             throw $e;
@@ -76,7 +83,7 @@ class DatabaseBackupService
             $process->setInput($handle);
             $process->setTimeout(1800);
             $process->run();
-            if (!$process->isSuccessful()) throw new RuntimeException('Restore gagal. Database tidak dapat dipulihkan dari file tersebut.');
+            if (!$process->isSuccessful()) throw $this->processFailure('Restore', $process);
         } finally {
             fclose($handle);
         }
