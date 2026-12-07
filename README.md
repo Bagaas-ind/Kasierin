@@ -32,6 +32,8 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 - [Status Pengembangan](#status-pengembangan)
 - [Pengujian](#pengujian)
 - [Deploy dan Demo Online](#deploy-dan-demo-online)
+- [Backup Database](#backup-database)
+- [PWA dan Penggunaan di HP](#pwa-dan-penggunaan-di-hp)
 - [Keamanan](#keamanan)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
@@ -46,7 +48,7 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Produk | Pengelolaan data produk |
 | Transaksi | Pencatatan transaksi, riwayat, struk cetak, serta data kasir dan telepon pelanggan |
 | Inventori | Penyesuaian stok dan catatan pergerakan stok dari penjualan, refund, dan pembelian |
-| Laporan | Ringkasan penjualan, produk terlaris, dan ekspor laporan CSV |
+| Laporan | Ringkasan penjualan, produk terlaris, dan ekspor Excel (.xlsx) |
 | Pelanggan | Data pelanggan |
 | Supplier | Data supplier dan pencatatan pembelian stok dari supplier |
 | Pengaturan | Profil akun dan pengelolaan PIN kasir |
@@ -318,6 +320,14 @@ Garis besar proses deployment:
 7. Aktifkan HTTPS, buat domain publik, lalu uji seluruh alur aplikasi.
 
 Perintah dan konfigurasi spesifik dapat berbeda antar-provider. Periksa harga, batas resource, persistent storage, backup database, dan kebijakan platform terlebih dahulu. **Belum tersedia demo publik resmi yang dijamin aktif untuk repository ini.**
+
+## Backup Database
+
+Menu **Backup Database** hanya tersedia untuk Owner/Admin. Backup menggunakan `mysqldump` dan restore menggunakan klien `mysql`; pastikan keduanya tersedia pada server. Pada XAMPP Windows, aplikasi mendeteksi lokasi standar `C:\\xampp\\mysql\\bin`. Jika lokasi berbeda, atur `DB_DUMP_PATH` dan `DB_CLIENT_PATH` pada `.env` ke path executable yang benar. File backup disimpan pada storage privat Laravel, bukan direktori publik. Restore akan menimpa data database aktif dan hanya menerima file dengan penanda backup Kasierin. Selalu buat salinan tambahan sebelum restore.
+
+## PWA dan Penggunaan di HP
+
+Aplikasi menyediakan manifest, ikon, service worker, dan halaman fallback ketika jaringan terputus. Buka aplikasi melalui HTTPS untuk memasangnya dari browser yang mendukung PWA. Pada jaringan lokal HTTP, service worker umumnya tidak aktif kecuali pada `localhost`; untuk uji dari HP gunakan deployment HTTPS atau tunnel HTTPS. PWA ini belum mendukung transaksi offline atau sinkronisasi otomatis: login, POS, dan penyimpanan transaksi tetap membutuhkan koneksi ke server dan database.
 
 ## Keamanan
 
