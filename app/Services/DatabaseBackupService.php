@@ -48,7 +48,7 @@ class DatabaseBackupService
 
         try {
             fwrite($handle, "-- KASIERIN_DATABASE_BACKUP v1\n-- Generated: ".now()->toIso8601String()."\n");
-            $process = new Process([...$this->command(env('DB_DUMP_PATH', '') ?: $this->binary('DB_DUMP_PATH', 'mysqldump'), $db),
+            $process = new Process([...$this->command($this->binary('dump_binary', 'mysqldump'), $db),
                 '--single-transaction', '--no-tablespaces', '--routines', '--triggers', '--hex-blob', $db['database']]);
             $process->setEnv(['MYSQL_PWD' => $db['password'] ?? '']);
             $process->setTimeout(1800);
@@ -71,7 +71,7 @@ class DatabaseBackupService
         $handle = fopen($absolutePath, 'rb');
         if (!$handle) throw new RuntimeException('File backup tidak dapat dibaca.');
         try {
-            $process = new Process([...$this->command($this->binary('DB_CLIENT_PATH', 'mysql'), $db), $db['database']]);
+            $process = new Process([...$this->command($this->binary('client_binary', 'mysql'), $db), $db['database']]);
             $process->setEnv(['MYSQL_PWD' => $db['password'] ?? '']);
             $process->setInput($handle);
             $process->setTimeout(1800);
