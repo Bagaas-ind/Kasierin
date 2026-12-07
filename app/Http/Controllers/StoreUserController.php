@@ -36,9 +36,9 @@ class StoreUserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_unless($user->store_id === $request->user()->store_id, 404);
+        abort_unless((int) $user->store_id === (int) $request->user()->store_id, 404);
         abort_unless(in_array($user->role, ['admin', 'kasir'], true), 403);
-        abort_if($user->id === $request->user()->id, 422, 'Owner tidak dapat menonaktifkan akunnya sendiri.');
+        abort_if((int) $user->id === (int) $request->user()->id, 422, 'Owner tidak dapat menonaktifkan akunnya sendiri.');
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
