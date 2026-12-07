@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Kasierin - Store Management",
+  "short_name": "Kasierin",
+  "description": "Aplikasi POS dan manajemen operasional toko.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#4778e8",
+  "lang": "id",
+  "icons": [
+    {"src": "/icons/kasierin.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
