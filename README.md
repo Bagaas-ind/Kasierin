@@ -49,8 +49,8 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Laporan | Ringkasan penjualan, produk terlaris, dan ekspor laporan CSV |
 | Pelanggan | Data pelanggan |
 | Supplier | Data supplier dan pencatatan pembelian stok dari supplier |
-| Pengaturan | Pengaturan profil akun |
-| Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
+| Pengaturan | Profil akun dan pengelolaan PIN kasir |\n| Backup database | Pembuatan, unduh, hapus, dan restore backup SQL untuk Owner/Admin |\n| PWA | Dapat dipasang dari browser pada perangkat yang mendukung; halaman offline informatif, transaksi tetap memerlukan koneksi |
+| Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |\n| Aplikasi mobile | PWA dengan manifest, ikon, service worker, dan prompt instalasi |
 
 ### Role pengguna
 
@@ -250,11 +250,11 @@ Kasierin masih terus dikembangkan. Berikut ringkasan status berdasarkan implemen
 | Inventori | Modul penyesuaian stok tersedia |
 | Riwayat transaksi dan laporan | Modul tersedia; kelengkapan filter dan validasi hasil perlu diuji |
 | Pelanggan dan supplier | Pengelolaan dasar tersedia; kelengkapan edit/hapus perlu ditinjau |
-| Pengaturan profil | Pembaruan profil akun tersedia |
+| Pengaturan profil dan PIN kasir | Profil akun, PIN 6 digit, verifikasi, pembatasan percobaan, dan penguncian sesi tersedia |\n| Backup & Restore | Implementasi tersedia; uji backup/restore wajib dilakukan pada database lokal sebelum penggunaan nyata |\n| PWA | Fondasi instalasi dan halaman fallback offline tersedia; transaksi dan data tetap membutuhkan koneksi ke server |
 | Struk transaksi | Implementasi tersedia; layout cetak ditujukan untuk printer thermal 80 mm dan perlu diuji pada perangkat nyata |
 | Refund | Refund penuh tersedia untuk Owner/Admin; stok dikembalikan dan pergerakan stok dicatat |
 | Pembelian supplier | Pencatatan pembelian tersedia; alur saat ini mencatat satu produk per transaksi pembelian |
-| Ekspor laporan | Ekspor CSV tersedia; format Excel belum tersedia |
+| Ekspor laporan | Ekspor Excel (.xlsx) tersedia |
 
 Daftar ini sengaja dibuat transparan. Jangan menganggap sebuah modul siap produksi hanya karena halaman atau tombolnya sudah tersedia. Pengujian validasi, otorisasi, konsistensi stok, dan keamanan tetap diperlukan.
 
