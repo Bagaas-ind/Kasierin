@@ -3,13 +3,19 @@
   "name": "bagaas-ind/kasierin",
   "type": "project",
   "description": "Kasierin - Sistem POS dan manajemen inventori untuk UMKM Indonesia.",
-  "keywords": ["laravel", "pos", "inventory", "umkm"],
+  "keywords": [
+    "laravel",
+    "pos",
+    "inventory",
+    "umkm"
+  ],
   "license": "MIT",
   "require": {
     "php": "^8.3",
     "laravel/framework": "^13.0",
     "laravel/tinker": "^3.0",
-    "livewire/livewire": "^4.0"
+    "livewire/livewire": "^4.0",
+    "phpoffice/phpspreadsheet": "^5.2"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
