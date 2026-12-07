@@ -58,6 +58,7 @@ class SaleController extends Controller
                 $product->update(['stock' => $after]);
 
                 DB::table('stock_movements')->insert([
+                    'store_id' => $request->user()->store_id,
                     'product_id' => $product->id,
                     'type' => 'refund',
                     'quantity' => (int) $item->quantity,
@@ -90,7 +91,7 @@ class SaleController extends Controller
             'paid_amount' => ['required','integer','min:0','max:999999999999'],
             'discount' => ['nullable','integer','min:0','max:999999999999'],
             'items' => ['required','array','min:1','max:100'],
-            'items.*.product_id' => ['required','integer','distinct','exists:products,id'],
+            'items.*.product_id' => ['required','integer','distinct', Rule::exists('products', 'id')->where('store_id', $request->user()->store_id)],
             'items.*.quantity' => ['required','integer','min:1','max:100000'],
         ]);
 
@@ -148,7 +149,7 @@ class SaleController extends Controller
                 ]);
                 $product->update(['stock' => $after]);
                 DB::table('stock_movements')->insert([
-                    'product_id'=>$product->id,'type'=>'sale','quantity'=>-$line['quantity'],
+                    'store_id'=>request()->user()->store_id,'product_id'=>$product->id,'type'=>'sale','quantity'=>-$line['quantity'],
                     'stock_before'=>$line['before'],'stock_after'=>$after,
                     'reference'=>$sale->invoice_number,'notes'=>'Penjualan POS',
                     'created_at'=>$now,'updated_at'=>$now,
