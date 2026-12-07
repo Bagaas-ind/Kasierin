@@ -57,7 +57,7 @@ class DatabaseBackupService
             fwrite($handle, "-- KASIERIN_DATABASE_BACKUP v1\n-- Generated: ".now()->toIso8601String()."\n");
             $process = new Process([...$this->command($this->binary('dump_binary', 'mysqldump'), $db),
                 '--single-transaction', '--no-tablespaces', '--routines', '--triggers', '--hex-blob', $db['database']]);
-            $process->setEnv(['MYSQL_PWD' => $db['password'] ?? '']);
+            $process->setEnv([...getenv(), 'MYSQL_PWD' => $db['password'] ?? '']);
             $process->setTimeout(1800);
             $process->run(function ($type, $buffer) use ($handle) {
                 if ($type === Process::OUT) fwrite($handle, $buffer);
