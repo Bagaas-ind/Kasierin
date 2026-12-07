@@ -42,7 +42,7 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 
 | Modul | Keterangan |
 |---|---|
-| Autentikasi | Login, logout, dan pembatasan akses berbasis role |
+| Autentikasi | Registrasi toko dan akun Owner, login, logout, serta pembatasan akses berbasis role |
 | Dashboard | Ringkasan operasional dan informasi transaksi |
 | Kasir / POS | Halaman kasir untuk alur penjualan |
 | Produk | Pengelolaan data produk |
@@ -51,14 +51,14 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Laporan | Ringkasan penjualan, produk terlaris, dan ekspor Excel (.xlsx) |
 | Pelanggan | Data pelanggan |
 | Supplier | Data supplier dan pencatatan pembelian stok dari supplier |
-| Pengaturan | Profil akun dan pengelolaan PIN kasir |
+| Pengaturan | Profil akun, PIN kasir, serta manajemen akun Admin/Kasir oleh Owner |
 | Backup database | Dinonaktifkan sementara; endpoint backup/restore belum dibuka karena isolasi backup per toko belum selesai |
 | PWA | Web app installable melalui browser yang mendukung; halaman fallback offline tersedia, transaksi tetap memerlukan koneksi |
 | Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
 
 ### Role pengguna
 
-- **Owner** — akses pemilik toko sesuai aturan otorisasi aplikasi.
+- **Owner** — mendaftarkan toko, mengelola akun Admin/Kasir, dan mengakses operasional toko sesuai otorisasi.
 - **Admin** — akses operasional dan pengelolaan produk.
 - **Kasir** — fokus pada aktivitas kasir/penjualan.
 
