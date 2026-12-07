@@ -6,11 +6,23 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class RoleAccessTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function loginWithPosPin(User $user): static
+    {
+        $user->forceFill(['pos_pin' => Hash::make('123456')])->save();
+
+        return $this->withSession([
+            'pos_pin_verified_user_id' => $user->id,
+            'pos_pin_verified_at' => now()->timestamp,
+        ])->actingAs($user);
+    }
+
 
     public function test_cashier_cannot_access_management_pages_or_report_export(): void
     {
@@ -79,7 +91,7 @@ class RoleAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->actingAs($owner)->postJson(route('sales.store'), [
+        $this->loginWithPosPin($owner)->postJson(route('sales.store'), [
             'payment_method' => 'Tunai',
             'paid_amount' => 8000,
             'customer_name' => 'Pelanggan Owner Rahasia',
@@ -87,7 +99,7 @@ class RoleAccessTest extends TestCase
         ])->assertCreated();
         $ownerInvoice = Sale::latest('id')->firstOrFail()->invoice_number;
 
-        $this->actingAs($cashier)->postJson(route('sales.store'), [
+        $this->loginWithPosPin($cashier)->postJson(route('sales.store'), [
             'payment_method' => 'Tunai',
             'paid_amount' => 8000,
             'customer_name' => 'Pelanggan Kasir',
