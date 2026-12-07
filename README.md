@@ -220,30 +220,83 @@ Dokumentasi resmi: [Laravel Deployment](https://laravel.com/docs/13.x/deployment
 
 ## Struktur Proyek
 
+Berikut struktur direktori utama Kasierin beserta fungsi masing-masing bagian:
+
 ```text
 Kasierin/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Workflow pemeriksaan otomatis
 ├── app/
-│   ├── Http/Controllers/    # Controller aplikasi
-│   └── Models/              # Model Eloquent dan relasi
-├── bootstrap/               # Bootstrap aplikasi Laravel
-├── config/                  # Konfigurasi aplikasi
+│   ├── Http/
+│   │   ├── Controllers/           # Proses autentikasi, POS, produk, transaksi,
+│   │   │                           # pembelian, dashboard, dan manajemen toko
+│   │   └── Middleware/            # Pemeriksaan role dan verifikasi PIN POS
+│   ├── Models/                    # Model Eloquent dan relasi data
+│   │   └── Concerns/              # Trait pendukung model, termasuk isolasi toko
+│   ├── Providers/                 # Service provider Laravel
+│   └── Services/                  # Logika layanan, termasuk layanan backup
+├── bootstrap/                     # Inisialisasi dan bootstrap Laravel
+├── config/                        # Konfigurasi aplikasi dan database
 ├── database/
-│   ├── factories/
-│   ├── migrations/          # Skema database
-│   └── seeders/
-├── docs/                    # Dokumentasi tambahan
-├── public/                  # Entry point, asset publik, dan PWA
+│   ├── migrations/                # Struktur tabel dan perubahan skema database
+│   └── seeders/                   # Data awal aplikasi
+├── docs/                          # Dokumentasi tambahan, termasuk role akun
+├── public/
+│   ├── icons/                     # Ikon aplikasi
+│   ├── manifest.webmanifest       # Konfigurasi instalasi PWA
+│   ├── sw.js                      # Service worker
+│   └── offline.html               # Halaman fallback saat offline
 ├── resources/
-│   ├── css/
-│   ├── js/
-│   └── views/               # Template Blade
-├── routes/                  # Definisi route
-├── storage/                 # Log dan file runtime
-├── tests/                   # Automated tests
-├── composer.json
-├── package.json
-└── README.md
+│   ├── css/                       # Styling aplikasi
+│   ├── js/                        # JavaScript frontend
+│   └── views/                     # Tampilan Blade untuk setiap halaman/modul
+├── routes/
+│   ├── console.php                # Definisi perintah console
+│   └── web.php                    # Route halaman dan fitur aplikasi
+├── storage/                       # File runtime, cache, session, dan log
+├── tests/
+│   └── Feature/                   # Pengujian alur fitur dan hak akses
+├── artisan                        # CLI Laravel
+├── composer.json                  # Dependency PHP
+├── package.json                   # Script dan dependency frontend
+├── phpunit.xml.dist               # Konfigurasi PHPUnit
+├── vite.config.js                 # Konfigurasi build asset
+└── README.md                      # Dokumentasi proyek
 ```
+
+### Penjelasan Bagian Utama
+
+| Direktori / File | Penjelasan |
+|---|---|
+| `app/Http/Controllers` | Mengatur alur request dan proses bisnis seperti login, dashboard, POS, produk, penjualan, pembelian, serta pengelolaan anggota toko. |
+| `app/Http/Middleware` | Memeriksa hak akses pengguna berdasarkan role dan memastikan PIN POS sudah diverifikasi sebelum kasir digunakan. |
+| `app/Models` | Merepresentasikan data seperti User, Store, Product, Sale, SaleItem, dan Category beserta relasinya. |
+| `app/Models/Concerns` | Berisi trait model untuk kebutuhan bersama, termasuk pembatasan data agar setiap toko hanya mengakses data miliknya. |
+| `app/Services` | Menampung proses layanan yang dipisahkan dari controller, misalnya layanan terkait database backup. |
+| `database/migrations` | Mendefinisikan tabel, kolom, relasi, indeks, dan perubahan struktur database. |
+| `database/seeders` | Menyediakan data awal yang diperlukan aplikasi. |
+| `resources/views` | Berisi antarmuka Blade seperti halaman autentikasi, dashboard, POS, produk, pembelian, transaksi, dan modul toko. |
+| `resources/css` dan `resources/js` | Berisi styling dan JavaScript untuk interaksi antarmuka. |
+| `routes/web.php` | Menentukan URL aplikasi, controller tujuan, serta middleware yang melindungi route. |
+| `public/` | Folder publik yang menjadi document root aplikasi; juga menyimpan manifest, service worker, ikon, dan halaman offline PWA. |
+| `tests/Feature` | Menguji alur penting seperti registrasi toko, transaksi, stok, PIN POS, role, dan isolasi data antar-toko. |
+| `.github/workflows/ci.yml` | Konfigurasi workflow CI untuk menjalankan pemeriksaan otomatis pada repository. |
+| `docs/` | Dokumentasi tambahan untuk membantu memahami konfigurasi dan penggunaan aplikasi. |
+
+### Gambaran Arsitektur
+
+Kasierin menggunakan pola aplikasi Laravel berbasis MVC:
+
+1. **Route** menerima request dari browser dan mengarahkannya ke proses yang sesuai.
+2. **Middleware** memeriksa autentikasi, role, serta syarat akses seperti verifikasi PIN POS.
+3. **Controller** mengatur alur proses aplikasi dan berinteraksi dengan model atau service.
+4. **Model** mengelola data dan relasi melalui Eloquent ORM.
+5. **Database** menyimpan data toko, pengguna, produk, stok, pembelian, dan transaksi.
+6. **Blade, CSS, dan JavaScript** menyajikan antarmuka yang digunakan melalui browser desktop maupun smartphone.
+
+Pada fitur multi-tenant, data operasional dikaitkan dengan toko. Pemeriksaan kepemilikan toko diterapkan agar data satu toko tidak dapat diakses oleh toko lain.
+
 
 ## Kontribusi
 
