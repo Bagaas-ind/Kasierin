@@ -1,120 +1,103 @@
 # Kasierin
 
 <p align="center">
-  <strong>Sistem Kasir dan Manajemen Toko untuk UMKM Indonesia</strong><br>
-  Kelola produk, transaksi penjualan, stok, pembelian, dan operasional toko dalam satu aplikasi.
+  <strong>Aplikasi Kasir dan Manajemen Toko untuk UMKM Indonesia</strong><br>
+  Kelola penjualan, produk, persediaan, pembelian, dan operasional toko dalam satu aplikasi.
 </p>
 
 <p align="center">
   <a href="https://kasierin.ethiodeploy.app/"><img src="https://img.shields.io/badge/DEMO-ONLINE-16a34a?style=for-the-badge" alt="Demo Kasierin"></a>
-  <a href="https://github.com/Bagaas-ind/Kasierin/releases/latest"><img src="https://img.shields.io/github/v/release/Bagaas-ind/Kasierin?style=for-the-badge&color=2563eb" alt="Latest Release"></a>
-  <a href="https://github.com/Bagaas-ind/Kasierin/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="MIT License"></a>
+  <a href="https://github.com/Bagaas-ind/Kasierin/releases/latest"><img src="https://img.shields.io/badge/RELEASE-v1.0.0-blue?style=for-the-badge" alt="Latest Release"></a>
 </p>
 
 <p align="center">
-  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white">
-  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
-  <img alt="Livewire" src="https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white">
+  <img alt="PHP 8.3+" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white">
+  <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="Livewire 4" src="https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white">
   <img alt="MySQL" src="https://img.shields.io/badge/MySQL%2FMariaDB-4479A1?logo=mysql&logoColor=white">
-  <img alt="Bootstrap" src="https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white">
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white">
+  <img alt="Bootstrap 5" src="https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white">
+  <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-green.svg">
 </p>
 
-Kasierin adalah aplikasi **Point of Sale (POS) berbasis web** untuk membantu UMKM dan toko mengelola kegiatan operasional sehari-hari. Aplikasi menyediakan pencatatan penjualan, pengelolaan produk, pemantauan stok, pembelian barang, data pelanggan dan supplier, serta laporan penjualan.
+Kasierin adalah aplikasi **Point of Sale (POS) berbasis web** untuk membantu pemilik usaha dan staf toko menjalankan operasional harian. Aplikasi ini dibangun menggunakan Laravel 13 dan Livewire 4, dengan dukungan multi-tenant agar data setiap toko terpisah.
 
-Kasierin menggunakan pendekatan **multi-tenant**, sehingga data operasional setiap toko dipisahkan. Aplikasi memiliki tiga jenis pengguna: Owner, Admin, dan Kasir.
+**Demo:** https://kasierin.ethiodeploy.app/  
+**Repository:** https://github.com/Bagaas-ind/Kasierin  
+**Rilis stabil:** [Kasierin v1.0.0](https://github.com/Bagaas-ind/Kasierin/releases/tag/v1.0.0)
+
+---
 
 ## Daftar Isi
 
-- [Demo](#demo)
 - [Fitur Utama](#fitur-utama)
-- [Alur Penggunaan](#alur-penggunaan)
-- [Hak Akses Pengguna](#hak-akses-pengguna)
+- [Role dan Hak Akses](#role-dan-hak-akses)
 - [Teknologi](#teknologi)
 - [Persyaratan Sistem](#persyaratan-sistem)
 - [Instalasi Lokal](#instalasi-lokal)
-- [Konfigurasi Environment](#konfigurasi-environment)
-- [Menjalankan Aplikasi](#menjalankan-aplikasi)
-- [Pengujian](#pengujian)
-- [PWA dan Instalasi di Smartphone](#pwa-dan-instalasi-di-smartphone)
-- [Struktur Proyek](#struktur-proyek)
+- [Akun Demo Lokal](#akun-demo-lokal)
+- [Menjalankan dan Menguji](#menjalankan-dan-menguji)
+- [PWA dan Penggunaan di HP](#pwa-dan-penggunaan-di-hp)
 - [Arsitektur Aplikasi](#arsitektur-aplikasi)
-- [Keamanan dan Isolasi Data](#keamanan-dan-isolasi-data)
+- [Struktur Direktori](#struktur-direktori)
+- [Database dan Isolasi Data](#database-dan-isolasi-data)
 - [Deployment Production](#deployment-production)
-- [Batasan Saat Ini](#batasan-saat-ini)
-- [Troubleshooting](#troubleshooting)
+- [Keamanan dan Batasan](#keamanan-dan-batasan)
+- [Checklist Status Proyek](#checklist-status-proyek)
+- [Roadmap](#roadmap)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
 
-## Demo
-
-**Aplikasi:** https://kasierin.ethiodeploy.app/  
-**Source code:** https://github.com/Bagaas-ind/Kasierin  
-**Rilis terbaru:** https://github.com/Bagaas-ind/Kasierin/releases/latest
-
-Demo dapat dibuka melalui browser desktop maupun smartphone. Jika registrasi publik sedang diaktifkan, pengguna baru dapat membuat toko dan akun Owner melalui halaman registrasi.
-
-> Demo berjalan pada layanan hosting pihak ketiga. Ketersediaan aplikasi bergantung pada layanan hosting tersebut. Gunakan data percobaan dan hindari memasukkan informasi bisnis, pelanggan, atau kredensial yang bersifat sensitif.
-
 ## Fitur Utama
 
-| Modul | Keterangan |
+### Dashboard
+- Ringkasan operasional toko.
+- Informasi penjualan dan transaksi untuk membantu pemantauan usaha.
+
+### Point of Sale (POS)
+- Antarmuka kasir untuk memilih produk dan memproses penjualan.
+- Keranjang belanja dan proses checkout.
+- Akses POS dilindungi PIN.
+- Riwayat transaksi dan tampilan struk.
+
+### Produk dan Inventori
+- Pengelolaan produk dan kategori.
+- Pengelolaan harga dan stok produk.
+- Penyesuaian persediaan melalui modul inventori.
+- Informasi stok untuk kebutuhan operasional.
+
+### Transaksi dan Pembelian
+- Pencatatan transaksi penjualan.
+- Detail transaksi dan struk.
+- Proses refund untuk role yang memiliki izin.
+- Pencatatan pembelian barang dari supplier.
+
+### Manajemen Toko
+- Role Owner, Admin, dan Kasir.
+- Pengelolaan anggota tim oleh Owner.
+- Data operasional dipisahkan berdasarkan toko (multi-tenant).
+
+### Laporan
+- Ringkasan laporan operasional/penjualan.
+- Ekspor laporan ke Excel untuk role yang diizinkan.
+
+### Progressive Web App
+- Dapat dipasang ke layar utama perangkat yang mendukung PWA.
+- Tampilan responsif untuk desktop dan smartphone.
+- Halaman fallback ketika browser tidak dapat mengakses jaringan.
+
+## Role dan Hak Akses
+
+Kasierin memiliki tiga role utama:
+
+| Role | Tanggung jawab dan akses |
 |---|---|
-| Autentikasi | Registrasi toko, login, logout, dan pengelolaan sesi pengguna. |
-| Multi-tenant | Memisahkan data operasional berdasarkan toko. |
-| Dashboard | Menampilkan ringkasan aktivitas penjualan dan informasi operasional toko. |
-| POS / Kasir | Menampilkan katalog produk, mengelola keranjang, dan memproses checkout. |
-| Produk | Mengelola nama produk, kategori, SKU/barcode, harga, dan informasi stok. |
-| Kategori | Mengelompokkan produk agar katalog lebih mudah dikelola. |
-| Transaksi | Menyimpan penjualan, menampilkan riwayat, detail transaksi, dan bukti/struk. |
-| Refund | Memproses pengembalian transaksi melalui akses Owner atau Admin, termasuk penyesuaian stok sesuai alur aplikasi. |
-| Inventori | Memantau dan menyesuaikan stok serta mencatat pergerakan barang. |
-| Pembelian | Mencatat pembelian atau penambahan persediaan dari supplier. |
-| Pelanggan | Menyimpan informasi pelanggan toko. |
-| Supplier | Menyimpan informasi pemasok barang. |
-| Laporan | Melihat ringkasan penjualan dan mengekspor laporan ke Excel. |
-| Manajemen Tim | Owner dapat mengelola anggota dan peran pengguna dalam toko. |
-| PIN POS | Penguncian akses POS menggunakan PIN enam digit yang disimpan dalam bentuk hash. |
-| PWA | Menyediakan manifest, service worker, ikon aplikasi, dan halaman fallback offline. |
-| Tampilan Responsif | Antarmuka dapat digunakan melalui layar desktop maupun smartphone. |
+| **Owner** | Pemilik toko, memiliki akses pengelolaan toko dan anggota tim. |
+| **Admin** | Membantu pengelolaan operasional, termasuk produk, inventori, pembelian, dan laporan. |
+| **Kasir** | Mengakses POS untuk memproses transaksi sesuai izin akun. |
 
-## Alur Penggunaan
+Hak akses diperiksa di sisi server menggunakan middleware dan otorisasi route. Menyembunyikan menu di antarmuka bukan satu-satunya mekanisme keamanan.
 
-Gambaran alur umum penggunaan Kasierin:
-
-1. **Buat toko dan akun Owner** melalui proses registrasi apabila registrasi publik tersedia, atau gunakan akun yang telah disiapkan.
-2. **Masuk ke aplikasi** menggunakan akun terdaftar.
-3. **Siapkan data toko**, seperti produk, kategori, harga, stok awal, pelanggan, dan supplier.
-4. **Kelola anggota tim** jika toko membutuhkan Admin atau Kasir tambahan.
-5. **Atur PIN POS** untuk akun yang akan mengakses halaman kasir.
-6. **Buka halaman POS**, masukkan PIN jika diminta, lalu pilih produk dan jumlah pembelian.
-7. **Proses checkout** dan simpan transaksi.
-8. **Periksa riwayat transaksi**, struk, stok, serta laporan untuk memantau aktivitas toko.
-
-Alur dapat berbeda sesuai role dan konfigurasi aplikasi.
-
-## Hak Akses Pengguna
-
-Kasierin menyediakan tiga role utama:
-
-| Hak Akses / Modul | Owner | Admin | Kasir |
-|---|:---:|:---:|:---:|
-| Dashboard | ✓ | ✓ | ✓ |
-| Menggunakan POS | ✓ | ✓ | ✓ |
-| Melakukan checkout | ✓ | ✓ | ✓ |
-| Melihat riwayat transaksi | Semua transaksi toko | Semua transaksi toko | Transaksi milik sendiri |
-| Melihat struk transaksi | ✓ | ✓ | Sesuai transaksi yang dapat diakses |
-| Mengelola produk | ✓ | ✓ | — |
-| Mengelola inventori | ✓ | ✓ | — |
-| Mencatat pembelian supplier | ✓ | ✓ | — |
-| Mengelola pelanggan dan supplier | ✓ | ✓ | — |
-| Memproses refund | ✓ | ✓ | — |
-| Melihat laporan | ✓ | ✓ | — |
-| Ekspor laporan | ✓ | ✓ | — |
-| Mengelola anggota tim | ✓ | — | — |
-| Mengatur PIN POS sendiri | ✓ | ✓ | ✓ |
-
-**Catatan:** Hak akses diperiksa melalui backend dan middleware, bukan hanya dengan menyembunyikan menu pada antarmuka. Detail implementasi dapat berubah mengikuti versi aplikasi.
+Dokumentasi tambahan: [Akun dan Hak Akses](docs/ACCOUNT-ROLES.md).
 
 ## Teknologi
 
@@ -122,16 +105,15 @@ Kasierin menyediakan tiga role utama:
 |---|---|
 | Bahasa backend | PHP 8.3+ |
 | Framework backend | Laravel 13 |
-| Komponen interaktif | Livewire 4 |
-| Template UI | Blade |
-| CSS framework | Bootstrap 5 |
+| UI interaktif | Livewire 4 |
+| Template | Blade |
+| Styling | Bootstrap 5 dan CSS |
 | JavaScript | JavaScript |
 | Asset bundler | Vite 7 |
 | Database | MySQL / MariaDB |
-| ORM | Laravel Eloquent |
-| Ekspor Excel | PhpSpreadsheet |
-| Automated testing | PHPUnit |
-| Progressive Web App | Web App Manifest dan Service Worker |
+| Ekspor spreadsheet | PhpSpreadsheet |
+| Automated testing | PHPUnit 12 |
+| CI | GitHub Actions |
 
 ## Persyaratan Sistem
 
@@ -140,81 +122,63 @@ Sebelum instalasi, siapkan:
 - PHP **8.3 atau lebih baru**.
 - Composer.
 - Node.js dan npm.
-- MySQL atau MariaDB.
+- MySQL 8+ atau MariaDB yang kompatibel.
 - Git.
-- Web browser modern.
+- Ekstensi PHP yang dibutuhkan Laravel dan dependency proyek, termasuk gd, pdo_mysql, mbstring, openssl, fileinfo, xml, dan zip.
 
-Ekstensi PHP yang diperlukan oleh Laravel dan dependency proyek harus tersedia. Pastikan setidaknya ekstensi berikut aktif sesuai kebutuhan aplikasi:
-
-- `pdo_mysql`
-- `mbstring`
-- `openssl`
-- `fileinfo`
-- `xml`
-- `gd`
-
-Periksa versi instalasi:
-
-```bash
-php -v
-composer --version
-node -v
-npm -v
-```
+Pastikan PHP CLI yang digunakan Composer dan Artisan adalah versi yang sesuai.
 
 ## Instalasi Lokal
 
 ### 1. Clone repository
 
-```bash
+~~~bash
 git clone https://github.com/Bagaas-ind/Kasierin.git
 cd Kasierin
-```
+~~~
 
 ### 2. Install dependency
 
-```bash
+~~~bash
 composer install
 npm install
-```
+~~~
 
-### 3. Buat file environment
+### 3. Siapkan file environment
 
 **Windows CMD:**
-
-```cmd
+~~~cmd
 copy .env.example .env
-```
+~~~
 
-**Windows PowerShell:**
-
-```powershell
+**PowerShell:**
+~~~powershell
 Copy-Item .env.example .env
-```
+~~~
 
-**macOS / Linux:**
-
-```bash
+**Linux / macOS:**
+~~~bash
 cp .env.example .env
-```
+~~~
 
 ### 4. Buat database
 
-Buat database MySQL/MariaDB. Contoh:
+Buat database MySQL/MariaDB, misalnya:
 
-```sql
+~~~sql
 CREATE DATABASE kasierin
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
-```
+~~~
 
 ### 5. Atur koneksi database
 
-Buka file `.env`, lalu sesuaikan konfigurasi berikut dengan database lokal:
+Buka file .env, lalu sesuaikan konfigurasi berikut:
 
-```env
+~~~env
 APP_NAME=Kasierin
 APP_ENV=local
+APP_KEY=
 APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
 
@@ -224,391 +188,318 @@ DB_PORT=3306
 DB_DATABASE=kasierin
 DB_USERNAME=root
 DB_PASSWORD=
-```
+~~~
 
-Jika database menggunakan password, isi `DB_PASSWORD` sesuai konfigurasi lokal.
+Ganti nama database, username, dan password sesuai konfigurasi lokal masing-masing.
 
-### 6. Generate application key
+### 6. Generate key dan migrasi database
 
-```bash
+~~~bash
 php artisan key:generate
-```
-
-### 7. Jalankan migration
-
-```bash
 php artisan migrate --seed
-```
+~~~
 
-Perintah tersebut membuat struktur database dan menjalankan seeder yang tersedia.
+Seeder menyiapkan akun demo untuk pengembangan lokal. Lihat bagian [Akun Demo Lokal](#akun-demo-lokal).
 
-### 8. Build asset frontend
+### 7. Build asset frontend
 
-```bash
+~~~bash
 npm run build
-```
+~~~
 
-### 9. Jalankan server lokal
+### 8. Jalankan aplikasi
 
-```bash
+~~~bash
 php artisan serve
-```
+~~~
 
-Buka alamat berikut melalui browser:
+Buka alamat **http://127.0.0.1:8000** di browser.
 
-```text
-http://127.0.0.1:8000
-```
+> **Catatan:** Jangan menjalankan php artisan migrate:fresh pada database yang sudah berisi data penting. Perintah tersebut akan menghapus tabel dan data.
 
-> **Penting:** Jangan menjalankan `php artisan migrate:fresh` pada database yang berisi data penting. Perintah tersebut menghapus seluruh tabel sebelum membuat ulang struktur database.
+## Akun Demo Lokal
 
-## Konfigurasi Environment
+Setelah menjalankan php artisan migrate --seed, gunakan akun berikut untuk pengujian lokal:
 
-Variabel berikut merupakan konfigurasi dasar Laravel yang umum digunakan:
+| Role | Email | Password awal |
+|---|---|---|
+| Owner | owner@kasierin.test | password |
+| Admin | admin@kasierin.test | password |
+| Kasir | kasir@kasierin.test | password |
 
-| Variabel | Fungsi |
-|---|---|
-| `APP_NAME` | Nama aplikasi. |
-| `APP_ENV` | Lingkungan aplikasi, misalnya `local` atau `production`. |
-| `APP_KEY` | Kunci enkripsi aplikasi yang dibuat melalui Artisan. |
-| `APP_DEBUG` | Mengaktifkan detail debug. Gunakan `false` di production. |
-| `APP_URL` | URL utama aplikasi. |
-| `DB_CONNECTION` | Driver database, umumnya `mysql`. |
-| `DB_HOST` | Host database. |
-| `DB_PORT` | Port database. |
-| `DB_DATABASE` | Nama database. |
-| `DB_USERNAME` | Username database. |
-| `DB_PASSWORD` | Password database. |
+**Penting:** Akun tersebut hanya untuk pengembangan lokal. Segera ganti password sebelum aplikasi digunakan di lingkungan publik atau produksi. Jangan memakai kredensial demo untuk toko sungguhan.
 
-Jangan membagikan file `.env` atau mengunggahnya ke repository publik.
+Pendaftaran toko baru dapat diaktifkan atau dinonaktifkan melalui konfigurasi:
 
-## Menjalankan Aplikasi
+~~~env
+KASIERIN_REGISTRATION_ENABLED=true
+~~~
 
-### Mode pengembangan
+## Menjalankan dan Menguji
 
-Untuk menjalankan Vite agar perubahan asset dapat dipantau selama pengembangan, buka terminal terpisah:
+### Mode development
 
-```bash
+Jalankan server Laravel:
+
+~~~bash
+php artisan serve
+~~~
+
+Jalankan Vite di terminal terpisah:
+
+~~~bash
 npm run dev
-```
+~~~
 
-Kemudian jalankan server Laravel:
+### Automated test
 
-```bash
-php artisan serve
-```
+Jalankan seluruh pengujian:
 
-### Build untuk production
-
-```bash
-npm run build
-```
-
-### Membersihkan cache konfigurasi
-
-Jika perubahan konfigurasi tidak terbaca, jalankan:
-
-```bash
-php artisan optimize:clear
-```
-
-## Pengujian
-
-Kasierin menggunakan PHPUnit melalui test runner Laravel.
-
-Jalankan seluruh automated test:
-
-```bash
+~~~bash
 php artisan test
-```
+~~~
 
-Atau gunakan script Composer:
+Pengujian yang sudah tersedia mencakup alur PIN POS dan fitur aplikasi lainnya. Hasil pengujian terakhir yang tercatat pada proses rilis adalah:
 
-```bash
-composer test
-```
+**18 tests passed — 74 assertions.**
 
-Hasil pengujian yang tercatat pada proses rilis **v1.0.0** adalah:
+Hasil tersebut merupakan hasil pada commit/rilis saat pengujian dilakukan. Jalankan ulang perintah test pada kode terbaru untuk memverifikasi kondisi saat ini.
 
-- **18 test passed**
-- **74 assertions**
+### GitHub Actions
 
-Hasil tersebut merupakan catatan pengujian pada saat rilis, bukan jaminan bahwa semua lingkungan deployment memiliki hasil identik. Jalankan kembali test pada kode dan konfigurasi yang sedang digunakan sebelum melakukan perubahan atau deployment.
+Repository memiliki workflow CI di .github/workflows/ci.yml. Workflow berjalan pada push dan pull request ke branch main, dengan tahapan:
+1. Checkout repository.
+2. Menyiapkan PHP 8.3 dan ekstensi yang dibutuhkan.
+3. Memeriksa sintaks file PHP.
+4. Menginstal dependency Composer.
+5. Menyiapkan Node.js dan dependency frontend.
+6. Build asset dengan Vite.
+7. Menyiapkan environment dan database MySQL.
+8. Menjalankan migration dan automated test.
 
-## PWA dan Instalasi di Smartphone
+## PWA dan Penggunaan di HP
 
-Kasierin menyediakan komponen Progressive Web App (PWA) agar aplikasi dapat ditambahkan ke layar utama perangkat yang mendukung.
+Kasierin memiliki komponen PWA berikut:
 
-Komponen PWA:
-
-| File / Direktori | Fungsi |
+| File | Fungsi |
 |---|---|
-| `public/manifest.webmanifest` | Metadata nama aplikasi, ikon, warna tema, dan mode tampilan. |
-| `public/sw.js` | Service worker untuk dukungan fitur PWA. |
-| `public/offline.html` | Halaman fallback saat perangkat tidak terhubung ke jaringan. |
-| `public/icons/` | Ikon aplikasi untuk perangkat yang mendukung instalasi. |
+| public/manifest.webmanifest | Nama, ikon, warna, dan konfigurasi instalasi aplikasi. |
+| public/sw.js | Service worker untuk cache shell aplikasi dan fallback navigasi. |
+| public/offline.html | Halaman yang ditampilkan ketika navigasi gagal karena jaringan. |
+| public/icons/ | Ikon aplikasi. |
 
-### Android
+Untuk memasang di smartphone:
+1. Buka URL demo atau URL deployment Kasierin melalui browser yang mendukung PWA.
+2. Pastikan website menggunakan HTTPS.
+3. Buka menu browser.
+4. Pilih **Install app** atau **Tambahkan ke Layar Utama** jika opsi tersedia.
+5. Jalankan Kasierin melalui ikon yang sudah ditambahkan.
 
-1. Buka alamat demo atau deployment Kasierin melalui Google Chrome.
-2. Login ke aplikasi.
-3. Buka menu Chrome.
-4. Pilih **Install app / Instal aplikasi** atau **Add to Home screen / Tambahkan ke layar utama** jika tersedia.
-5. Ikuti petunjuk instalasi.
+**Batasan offline:** PWA saat ini menyediakan instalasi aplikasi, cache aset dasar, dan halaman fallback. POS belum mendukung pencatatan transaksi offline maupun sinkronisasi transaksi otomatis setelah internet kembali. Proses login, pengambilan data, dan transaksi tetap membutuhkan koneksi ke server.
 
-### iPhone
+## Arsitektur Aplikasi
 
-1. Buka aplikasi melalui Safari.
-2. Tekan tombol **Share / Bagikan**.
-3. Pilih **Add to Home Screen / Tambahkan ke Layar Utama** jika tersedia.
-4. Konfirmasi penambahan aplikasi.
+Kasierin menggunakan pola aplikasi Laravel dengan pemisahan tanggung jawab:
 
-Ketersediaan opsi instalasi dapat bergantung pada browser, sistem operasi, HTTPS, dan konfigurasi PWA pada deployment.
+1. **Route** menerima request dan menentukan endpoint yang dipanggil.
+2. **Middleware** memeriksa autentikasi, role, dan status verifikasi PIN POS.
+3. **Controller** mengatur alur request dan proses bisnis.
+4. **Model Eloquent** merepresentasikan data dan relasi database.
+5. **Service** menampung proses yang dipisahkan dari controller.
+6. **Database** menyimpan data pengguna, toko, produk, stok, pembelian, dan transaksi.
+7. **Blade / Livewire / CSS / JavaScript** menyajikan antarmuka untuk browser desktop dan mobile.
 
-> **Penting:** PWA bukan berarti seluruh fitur POS dapat berjalan tanpa internet. Login, pemuatan data, checkout, dan penyimpanan transaksi tetap memerlukan koneksi ke server. Transaksi offline dan sinkronisasi transaksi otomatis belum didukung.
+## Struktur Direktori
 
-## Struktur Proyek
+Gambaran struktur utama repository:
 
-Struktur berikut menggambarkan direktori utama repository:
-
-```text
+~~~text
 Kasierin/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                 # Workflow pemeriksaan otomatis
+│       └── ci.yml                 # Pipeline CI GitHub Actions
 ├── app/
 │   ├── Http/
-│   │   ├── Controllers/           # Alur request dan proses fitur aplikasi
-│   │   │   └── Auth/               # Controller autentikasi
-│   │   └── Middleware/            # Pemeriksaan role dan PIN POS
-│   ├── Models/                    # Model Eloquent dan relasi data
-│   │   └── Concerns/              # Trait pendukung model dan isolasi toko
-│   ├── Providers/                 # Service provider Laravel
-│   └── Services/                  # Logika layanan aplikasi
-├── bootstrap/                     # Inisialisasi aplikasi Laravel
+│   │   ├── Controllers/           # Controller autentikasi dan fitur aplikasi
+│   │   └── Middleware/            # Middleware role dan proteksi POS
+│   ├── Models/                    # Model Eloquent
+│   │   └── Concerns/              # Trait/concern model
+│   ├── Providers/                 # Service provider
+│   └── Services/                  # Layanan aplikasi
+├── bootstrap/                     # Bootstrap Laravel
 ├── config/                        # Konfigurasi aplikasi
 ├── database/
-│   ├── factories/                 # Factory untuk kebutuhan data pengujian
-│   ├── migrations/                # Definisi dan perubahan skema database
-│   └── seeders/                   # Data awal aplikasi
-├── docs/                          # Dokumentasi tambahan
+│   ├── factories/                 # Factory untuk data pengujian
+│   ├── migrations/                # Struktur dan perubahan database
+│   └── seeders/                   # Data awal/demo
+├── docs/
+│   └── ACCOUNT-ROLES.md           # Dokumentasi role dan akun lokal
 ├── public/
 │   ├── icons/                     # Ikon PWA
-│   ├── manifest.webmanifest       # Metadata PWA
-│   ├── sw.js                      # Service worker
-│   └── offline.html               # Halaman fallback offline
+│   ├── manifest.webmanifest       # Manifest PWA
+│   ├── offline.html               # Fallback offline
+│   └── sw.js                      # Service worker
 ├── resources/
 │   ├── css/                       # Styling aplikasi
 │   ├── js/                        # JavaScript frontend
-│   └── views/                     # Tampilan Blade
+│   └── views/                     # Template Blade
 ├── routes/
-│   ├── console.php                # Definisi perintah console
-│   └── web.php                    # Route aplikasi web
+│   ├── console.php                # Route/perintah console
+│   └── web.php                    # Route web aplikasi
 ├── storage/                       # Log, cache, session, dan file runtime
 ├── tests/
-│   └── Feature/                   # Pengujian fitur dan hak akses
-├── artisan                        # CLI Laravel
+│   ├── Feature/                   # Pengujian fitur aplikasi
+│   └── TestCase.php               # Base test case
+├── artisan                        # Laravel CLI
 ├── composer.json                  # Dependency dan script PHP
 ├── package.json                   # Dependency dan script frontend
 ├── phpunit.xml.dist               # Konfigurasi PHPUnit
 ├── vite.config.js                 # Konfigurasi Vite
-└── README.md                      # Dokumentasi proyek
-```
+├── LICENSE                        # Lisensi MIT
+└── README.md                      # Dokumentasi utama
+~~~
 
-### Penjelasan Direktori Penting
+### Penjelasan direktori penting
 
-| Lokasi | Tanggung Jawab |
+| Lokasi | Kegunaan |
 |---|---|
-| `app/Http/Controllers` | Mengatur proses request dan alur fitur seperti autentikasi, dashboard, POS, produk, transaksi, pembelian, serta pengelolaan toko. |
-| `app/Http/Controllers/Auth` | Menangani proses autentikasi dan registrasi sesuai konfigurasi aplikasi. |
-| `app/Http/Middleware` | Memeriksa autentikasi, role pengguna, dan status verifikasi PIN POS. |
-| `app/Models` | Merepresentasikan entitas database dan relasi menggunakan Eloquent ORM. |
-| `app/Models/Concerns` | Menyediakan trait yang digunakan bersama oleh model, termasuk kebutuhan isolasi data toko. |
-| `app/Services` | Menempatkan logika layanan agar proses tertentu tidak menumpuk di controller. |
-| `database/migrations` | Mendefinisikan tabel, kolom, indeks, foreign key, dan perubahan skema database. |
-| `database/factories` | Membantu membuat data contoh untuk automated test. |
-| `database/seeders` | Menjalankan data awal yang disediakan oleh aplikasi. |
-| `resources/views` | Menyimpan halaman Blade untuk autentikasi, dashboard, POS, dan modul lainnya. |
-| `resources/css` dan `resources/js` | Menyimpan asset styling dan interaksi frontend. |
-| `routes/web.php` | Mendefinisikan endpoint web beserta controller dan middleware yang digunakan. |
-| `public` | Direktori publik yang menjadi document root web server dan menyimpan asset publik serta file PWA. |
-| `tests/Feature` | Menguji perilaku aplikasi dari sisi fitur, termasuk alur transaksi dan pembatasan akses. |
-| `.github/workflows` | Menyimpan konfigurasi workflow otomatis pada GitHub Actions. |
-| `docs` | Menyimpan dokumentasi tambahan yang membantu pengembang memahami aplikasi. |
+| app/Http/Controllers | Mengatur request untuk dashboard, POS, transaksi, produk, pembelian, autentikasi, dan modul toko. |
+| app/Http/Middleware | Mengatur akses berdasarkan autentikasi, role, dan verifikasi PIN. |
+| app/Models | Model data dan relasi Eloquent. |
+| app/Models/Concerns | Komponen reusable untuk perilaku model, termasuk kebutuhan isolasi data. |
+| app/Services | Logika layanan yang dipisahkan dari controller. |
+| database/migrations | Definisi tabel dan perubahan skema database. |
+| database/seeders | Pembuatan data awal dan akun demo. |
+| resources/views | Halaman antarmuka berbasis Blade dan Livewire. |
+| resources/css dan resources/js | Styling dan interaksi frontend. |
+| routes/web.php | Definisi URL, controller, dan middleware route. |
+| public | Document root aplikasi serta aset publik/PWA. |
+| tests | Automated test untuk memeriksa perilaku aplikasi. |
+| .github/workflows | Konfigurasi pemeriksaan otomatis melalui GitHub Actions. |
+| docs | Dokumentasi tambahan proyek. |
 
-## Arsitektur Aplikasi
+## Database dan Isolasi Data
 
-Kasierin menggunakan pola **Model-View-Controller (MVC)** dari Laravel, dengan Livewire untuk bagian antarmuka yang interaktif.
+Kasierin menggunakan database relasional melalui Eloquent ORM. Data operasional dikaitkan dengan toko agar penggunaan beberapa toko tidak mencampur data.
 
-Gambaran alur request:
-
-```text
-Browser / Smartphone
-        |
-        v
-   routes/web.php
-        |
-        v
- Middleware
- (Auth, Role, POS PIN)
-        |
-        v
-    Controller
-        |
-        +------> Service
-        |
-        v
-      Model
-   (Eloquent ORM)
-        |
-        v
-     Database
-        |
-        v
- Blade / Livewire View
-        |
-        v
- Browser / Smartphone
-```
-
-Ringkasan tanggung jawab:
-
-1. **Route** menerima request dan menentukan endpoint yang dijalankan.
-2. **Middleware** memeriksa autentikasi, role, dan persyaratan akses.
-3. **Controller** mengatur alur proses aplikasi.
-4. **Service** menangani logika layanan yang dipisahkan dari controller.
-5. **Model** mengelola data dan relasi database.
-6. **Database** menyimpan data pengguna, toko, produk, persediaan, dan transaksi.
-7. **Blade dan Livewire** menyajikan antarmuka dan interaksi aplikasi.
-
-### Konsep Multi-Tenant
-
-Setiap toko memiliki ruang data operasional sendiri. Pengguna yang terhubung ke suatu toko hanya boleh mengakses data sesuai kepemilikan dan hak aksesnya.
-
-Secara konseptual:
-
-```text
-Kasierin
-├── Toko A
-│   ├── Owner / Admin / Kasir
-│   ├── Produk dan stok
-│   ├── Pembelian
-│   └── Transaksi
-│
-└── Toko B
-    ├── Owner / Admin / Kasir
-    ├── Produk dan stok
-    ├── Pembelian
-    └── Transaksi
-```
-
-Pemisahan ini harus tetap dijaga pada setiap fitur baru, query, relasi model, proses ekspor, dan endpoint yang mengakses data toko.
-
-## Keamanan dan Isolasi Data
-
-Beberapa prinsip keamanan yang diterapkan atau perlu dijaga dalam pengembangan Kasierin:
-
-- **Autentikasi:** halaman dan proses yang membutuhkan akun dilindungi oleh middleware autentikasi.
-- **Otorisasi role:** akses fitur dibatasi berdasarkan Owner, Admin, dan Kasir.
-- **Isolasi tenant:** data operasional harus dibatasi berdasarkan toko pengguna.
-- **PIN POS:** PIN enam digit disimpan dalam bentuk hash, bukan teks biasa.
-- **Rate limiting:** beberapa endpoint sensitif seperti login, registrasi, dan verifikasi PIN memiliki pembatasan percobaan.
-- **Environment secret:** kredensial dan application key disimpan di environment server, bukan di repository.
-- **HTTPS:** deployment publik harus menggunakan koneksi HTTPS.
-- **Debug production:** nonaktifkan `APP_DEBUG` pada production.
-
-Sebelum menambahkan fitur baru, pastikan akses langsung melalui URL maupun request backend tetap menjalankan pemeriksaan role dan kepemilikan data.
+Prinsip yang harus dipertahankan ketika mengembangkan fitur:
+- Setiap query data operasional harus berada dalam konteks toko pengguna.
+- Validasi kepemilikan data harus dilakukan di backend.
+- Jangan mempercayai ID toko atau ID resource yang dikirim langsung oleh browser tanpa pemeriksaan.
+- Perubahan migration harus mempertimbangkan foreign key dan konsistensi relasi.
+- Tambahkan automated test ketika membuat fitur yang membaca atau mengubah data antar-toko.
 
 ## Deployment Production
 
-Langkah umum untuk menjalankan Kasierin pada server production:
+Kasierin telah memiliki demo online. Untuk deployment pada server sendiri, siapkan environment PHP/Laravel, database MySQL/MariaDB, web server, dan HTTPS.
 
-1. Siapkan server yang mendukung versi PHP dan dependency proyek.
-2. Siapkan database MySQL/MariaDB.
-3. Clone repository pada server.
-4. Install dependency PHP dan build asset frontend.
-5. Siapkan file environment production.
-6. Atur `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, dan koneksi database.
-7. Generate atau siapkan `APP_KEY` dengan aman.
-8. Pastikan document root web server mengarah ke direktori `public`, bukan root repository.
-9. Atur permission direktori `storage` dan `bootstrap/cache`.
-10. Jalankan migration dengan prosedur deployment yang aman.
-11. Uji login, POS, checkout, transaksi, stok, laporan, PWA, dan pembatasan role.
+Checklist deployment dasar:
 
-Contoh perintah build dan optimasi setelah konfigurasi production siap:
+1. Siapkan server dengan PHP 8.3+ dan ekstensi yang dibutuhkan.
+2. Clone repository pada server.
+3. Jalankan composer install --no-dev --optimize-autoloader.
+4. Jalankan npm ci lalu npm run build untuk menghasilkan asset.
+5. Buat file environment production dan isi kredensial database.
+6. Atur APP_ENV=production, APP_DEBUG=false, serta APP_URL yang benar.
+7. Jalankan php artisan key:generate hanya untuk instalasi baru yang belum memiliki application key.
+8. Jalankan migration dengan prosedur backup dan maintenance yang sesuai.
+9. Pastikan direktori storage dan bootstrap/cache dapat ditulis oleh user web server.
+10. Arahkan document root web server ke folder public, bukan root repository.
+11. Aktifkan HTTPS.
+12. Uji login, role, PIN POS, checkout, refund, pembelian, laporan, dan akses antar-toko.
 
-```bash
-composer install --no-dev --optimize-autoloader
-npm ci
-npm run build
-php artisan migrate --force
-php artisan optimize
-```
+Dokumentasi resmi: [Laravel Deployment](https://laravel.com/docs/13.x/deployment).
 
-Sesuaikan urutan dan strategi deployment dengan platform hosting yang digunakan. Buat backup database sebelum perubahan skema pada sistem yang sudah memiliki data penting.
+## Keamanan dan Batasan
 
-Dokumentasi deployment Laravel: https://laravel.com/docs/13.x/deployment
+- Password dan PIN POS disimpan dalam bentuk hash, bukan teks biasa.
+- Endpoint POS dilindungi oleh verifikasi PIN sesuai konfigurasi akun.
+- Endpoint tertentu dibatasi menggunakan middleware role di sisi server.
+- Registrasi memiliki konfigurasi untuk mengaktifkan atau menonaktifkan pendaftaran.
+- Data toko harus tetap terisolasi pada setiap fitur dan query.
+- Gunakan HTTPS untuk deployment publik.
+- Jangan commit file .env, application key, password, token, backup database, atau data pelanggan.
+- Backup dan restore database-wide **belum diaktifkan** pada route aplikasi karena implementasi yang aman untuk multi-tenant masih perlu diselesaikan.
+- PWA tidak sama dengan aplikasi POS offline. Transaksi tetap memerlukan koneksi internet.
+- Automated test membantu menjaga kualitas, tetapi bukan pengganti audit keamanan dan pengujian operasional.
 
-## Batasan Saat Ini
+## Checklist Status Proyek
 
-Transparansi fitur dan batasan:
+Checklist ini merangkum kondisi fitur pada rilis **v1.0.0**. Tanda centang menunjukkan fitur yang sudah tersedia pada rilis, bukan klaim bahwa seluruh kemungkinan pengujian produksi telah dilakukan.
 
-- POS dan transaksi membutuhkan koneksi internet aktif ke server.
-- PWA menyediakan pengalaman instalasi aplikasi, tetapi belum menyediakan transaksi offline dan sinkronisasi otomatis.
-- Fitur backup dan restore database-wide belum diaktifkan karena membutuhkan implementasi yang aman untuk lingkungan multi-tenant.
-- Demo publik bukan lingkungan yang disarankan untuk menyimpan data bisnis atau data pelanggan sungguhan.
-- Ketersediaan demo bergantung pada layanan hosting pihak ketiga.
-- Automated test mencakup skenario yang telah dibuat, tetapi tidak menggantikan pengujian manual, audit keamanan, dan validasi pada server production.
+### Fitur aplikasi
 
-## Troubleshooting
+- [x] Autentikasi pengguna.
+- [x] Registrasi toko dengan konfigurasi aktivasi.
+- [x] Role Owner, Admin, dan Kasir.
+- [x] Pemisahan data berdasarkan toko (multi-tenant).
+- [x] Dashboard.
+- [x] Modul POS dan checkout.
+- [x] Proteksi POS menggunakan PIN.
+- [x] Penyimpanan PIN dalam bentuk hash.
+- [x] Pengelolaan produk dan kategori.
+- [x] Pengelolaan inventori/stok.
+- [x] Pencatatan pembelian.
+- [x] Riwayat transaksi dan struk.
+- [x] Proses refund dengan pembatasan role.
+- [x] Data pelanggan dan supplier melalui modul toko.
+- [x] Laporan dan ekspor Excel.
+- [x] PWA manifest dan service worker.
+- [x] Tampilan responsif desktop dan smartphone.
 
-| Kendala | Pemeriksaan / Solusi |
-|---|---|
-| Halaman menampilkan error koneksi database | Periksa service MySQL/MariaDB, nama database, host, port, username, dan password di `.env`. |
-| Perubahan `.env` tidak terbaca | Jalankan `php artisan optimize:clear`. |
-| Halaman menampilkan error application key | Pastikan `APP_KEY` tersedia; pada instalasi lokal jalankan `php artisan key:generate`. |
-| Asset CSS/JS tidak tampil | Jalankan `npm install` dan `npm run build`, lalu periksa konfigurasi Vite. |
-| Migration gagal | Periksa koneksi database, versi PHP, ekstensi PHP, dan status migration. Jangan langsung menghapus database berisi data penting. |
-| Tidak dapat membuka POS | Pastikan pengguna sudah login dan menyelesaikan verifikasi PIN POS jika diminta. |
-| Menu tidak tersedia | Periksa role akun. Beberapa modul hanya tersedia untuk Owner dan Admin. |
-| Opsi instalasi PWA tidak muncul | Pastikan deployment menggunakan HTTPS dan file manifest, ikon, serta service worker dapat diakses dengan benar. Periksa dukungan browser. |
-| Perubahan kode tidak terlihat | Bersihkan cache aplikasi dan pastikan asset sudah dibangun ulang. |
+### Engineering dan rilis
 
-Jika melaporkan bug, sertakan langkah untuk mereproduksi masalah, hasil yang diharapkan, hasil aktual, versi aplikasi, versi PHP, dan informasi error yang relevan. Hapus kredensial atau data sensitif sebelum membagikan log.
+- [x] Repository GitHub tersedia.
+- [x] Dokumentasi akun dan role.
+- [x] Automated test PHPUnit.
+- [x] Workflow CI GitHub Actions.
+- [x] Build asset frontend menggunakan Vite.
+- [x] Demo online tersedia.
+- [x] Rilis stabil v1.0.0 tersedia.
+- [x] Lisensi MIT tersedia.
+
+### Batasan yang diketahui
+
+- [ ] Transaksi POS offline.
+- [ ] Sinkronisasi transaksi setelah koneksi kembali.
+- [ ] Backup dan restore database yang aman untuk multi-tenant.
+- [ ] Audit keamanan independen untuk deployment produksi.
+
+## Roadmap
+
+Rencana pengembangan berikutnya dapat mencakup:
+- [ ] Mode offline POS dengan antrean transaksi dan sinkronisasi.
+- [ ] Backup/restore per toko dengan validasi isolasi tenant.
+- [ ] Penyempurnaan laporan dan analisis bisnis.
+- [ ] Peningkatan cakupan automated test.
+- [ ] Dokumentasi operasional dan deployment yang lebih rinci.
+
+Roadmap dapat berubah mengikuti kebutuhan dan hasil evaluasi penggunaan.
 
 ## Kontribusi
 
-Kontribusi, ide pengembangan, laporan bug, dan pull request sangat dipersilakan.
+Kontribusi berupa laporan bug, saran fitur, dokumentasi, maupun pull request sangat terbuka.
 
 Sebelum mengirim pull request:
-
-1. Gunakan branch terpisah untuk perubahan.
+1. Buat branch baru untuk perubahan.
 2. Jelaskan tujuan dan dampak perubahan.
 3. Pastikan perubahan tidak merusak isolasi data antar-toko.
-4. Pastikan pemeriksaan role tetap diterapkan pada backend.
-5. Jalankan automated test:
+4. Jalankan php artisan test.
+5. Jalankan npm run build jika mengubah asset frontend.
+6. Jangan sertakan credential atau data pribadi dalam commit.
 
-   ```bash
-   php artisan test
-   ```
-
-6. Sertakan informasi pengujian pada deskripsi pull request.
-
-Untuk laporan bug, jelaskan langkah reproduksi dan sertakan screenshot atau log yang sudah dibersihkan dari informasi rahasia.
+Untuk laporan bug, sertakan langkah reproduksi, hasil yang diharapkan, hasil aktual, serta versi PHP/database yang digunakan.
 
 ## Lisensi
 
-Kasierin menggunakan **MIT License**. Lihat file [LICENSE](LICENSE) untuk ketentuan lengkap.
+Kasierin dirilis di bawah [MIT License](LICENSE).
 
 ---
 
 <p align="center">
-  <strong>Kasierin</strong><br>
-  Sistem kasir dan manajemen toko berbasis web untuk UMKM Indonesia.
+  Dibangun untuk membantu UMKM Indonesia mengelola operasional toko.
   <br><br>
-  <a href="https://kasierin.ethiodeploy.app/"><strong>Buka Demo</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Bagaas-ind/Kasierin/releases/latest"><strong>Latest Release</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Bagaas-ind/Kasierin/issues"><strong>Laporkan Bug</strong></a>
+  <a href="https://kasierin.ethiodeploy.app/"><strong>Buka Demo Kasierin</strong></a>
+  ·
+  <a href="https://github.com/Bagaas-ind/Kasierin/releases/latest"><strong>Lihat Rilis Terbaru</strong></a>
 </p>
