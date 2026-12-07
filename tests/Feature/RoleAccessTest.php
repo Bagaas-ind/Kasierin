@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
+use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -66,7 +68,7 @@ class RoleAccessTest extends TestCase
             'role' => 'kasir',
             'is_active' => true,
         ]);
-        $product = \\App\\Models\\Product::create([
+        $product = Product::create([
             'sku' => 'HISTORY-001',
             'name' => 'Produk Riwayat',
             'unit' => 'pcs',
@@ -83,7 +85,7 @@ class RoleAccessTest extends TestCase
             'customer_name' => 'Pelanggan Owner Rahasia',
             'items' => [['product_id' => $product->id, 'quantity' => 1]],
         ])->assertCreated();
-        $ownerInvoice = \\App\\Models\\Sale::latest('id')->firstOrFail()->invoice_number;
+        $ownerInvoice = Sale::latest('id')->firstOrFail()->invoice_number;
 
         $this->actingAs($cashier)->postJson(route('sales.store'), [
             'payment_method' => 'Tunai',
@@ -91,7 +93,7 @@ class RoleAccessTest extends TestCase
             'customer_name' => 'Pelanggan Kasir',
             'items' => [['product_id' => $product->id, 'quantity' => 1]],
         ])->assertCreated();
-        $cashierInvoice = \\App\\Models\\Sale::latest('id')->firstOrFail()->invoice_number;
+        $cashierInvoice = Sale::latest('id')->firstOrFail()->invoice_number;
 
         $this->get(route('modules.show', 'transactions'))
             ->assertOk()
