@@ -1,7 +1,6 @@
 <?php
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PosPinController;
 use App\Http\Controllers\ProductController;
@@ -27,13 +26,7 @@ Route::middleware('auth')->group(function(){
  Route::get('/sales/{sale}/receipt',[SaleController::class,'receipt'])->name('sales.receipt');
  Route::post('/sales/{sale}/refund',[SaleController::class,'refund'])->middleware('role:owner,admin')->name('sales.refund');
  Route::get('/reports/export',[StoreModuleController::class,'exportReport'])->middleware('role:owner,admin')->name('reports.export');
- Route::middleware('role:owner,admin')->prefix('backups')->name('backups.')->controller(DatabaseBackupController::class)->group(function(){
-  Route::get('/', 'index')->name('index');
-  Route::post('/', 'create')->middleware('throttle:3,1')->name('create');
-  Route::post('/restore', 'restore')->middleware('throttle:2,1')->name('restore');
-  Route::get('/{filename}', 'download')->name('download');
-  Route::delete('/{filename}', 'destroy')->name('destroy');
- });
+ // Database-wide backup/restore is disabled until tenant-safe backups are implemented.
  Route::get('/purchases',[PurchaseController::class,'index'])->middleware('role:owner,admin')->name('purchases.index');
  Route::post('/purchases',[PurchaseController::class,'store'])->middleware('role:owner,admin')->name('purchases.store');
 });

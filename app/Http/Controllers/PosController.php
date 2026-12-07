@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PosController extends Controller
 {
@@ -12,7 +13,7 @@ class PosController extends Controller
     {
         $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'category' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('store_id', $request->user()->store_id)],
         ]);
 
         $search = trim((string) $request->query('q', ''));
