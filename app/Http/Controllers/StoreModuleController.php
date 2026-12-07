@@ -12,7 +12,7 @@ class StoreModuleController extends Controller
     public function show(string $module)
     {
         abort_unless(in_array($module, ['transactions','inventory','reports','customers','suppliers','settings'], true), 404);
-        $data = match ($module) {
+        if (in_array($module, ['inventory', 'reports', 'customers', 'suppliers'], true)) {\n            abort_unless(request()->user()?->hasRole(['owner', 'admin']), 403, 'Kamu tidak memiliki akses ke modul ini.');\n        }\n\n        $data = match ($module) {
             'transactions' => ['rows' => DB::table('sales')->latest('sold_at')->paginate(25)],
             'inventory' => [
                 'rows' => DB::table('products')->orderBy('name')->paginate(30),
@@ -46,7 +46,7 @@ class StoreModuleController extends Controller
 
     public function save(Request $request, string $module)
     {
-        abort_unless(in_array($module, ['inventory','customers','suppliers','settings'], true), 404);
+        abort_unless(in_array($module, ['inventory','customers','suppliers','settings'], true), 404);\n\n        if (in_array($module, ['inventory', 'customers', 'suppliers'], true)) {\n            abort_unless($request->user()?->hasRole(['owner', 'admin']), 403, 'Kamu tidak memiliki akses untuk mengubah modul ini.');\n        }
         if ($module === 'customers') {
             $data=$request->validate(['name'=>'required|string|max:150','phone'=>'nullable|string|max:30','notes'=>'nullable|string']);
             DB::table('customers')->insert([...$data,'created_at'=>now(),'updated_at'=>now()]);
