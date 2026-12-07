@@ -25,8 +25,8 @@ class StoreRegistrationTest extends TestCase
         $owner = User::withoutGlobalScopes()->where('email', 'owner@example.test')->first();
 
         $response->assertRedirect(route('dashboard'));
-        $this->assertAuthenticatedAs($owner);
         $this->assertNotNull($owner);
+        $this->assertAuthenticatedAs($owner);
         $this->assertSame('owner', $owner->role);
         $this->assertDatabaseHas('stores', [
             'id' => $owner->store_id,
