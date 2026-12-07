@@ -52,7 +52,7 @@ Kasierin adalah aplikasi **fullstack berbasis Laravel** untuk membantu pemilik t
 | Pelanggan | Data pelanggan |
 | Supplier | Data supplier dan pencatatan pembelian stok dari supplier |
 | Pengaturan | Profil akun dan pengelolaan PIN kasir |
-| Backup database | Pembuatan, unduh, hapus, dan restore backup SQL untuk Owner/Admin |
+| Backup database | Dinonaktifkan sementara; endpoint backup/restore belum dibuka karena isolasi backup per toko belum selesai |
 | PWA | Web app installable melalui browser yang mendukung; halaman fallback offline tersedia, transaksi tetap memerlukan koneksi |
 | Tampilan | Antarmuka responsif dan pilihan tema terang/gelap |
 
@@ -255,7 +255,7 @@ Kasierin masih terus dikembangkan. Berikut ringkasan status berdasarkan implemen
 | Riwayat transaksi dan laporan | Modul tersedia; kelengkapan filter dan validasi hasil perlu diuji |
 | Pelanggan dan supplier | Pengelolaan dasar tersedia; kelengkapan edit/hapus perlu ditinjau |
 | Pengaturan profil dan PIN kasir | Profil akun, PIN 6 digit, verifikasi, pembatasan percobaan, dan penguncian sesi tersedia |
-| Backup & Restore | Implementasi tersedia; uji backup/restore wajib dilakukan pada database lokal sebelum penggunaan nyata |
+| Backup & Restore | Dinonaktifkan sementara sampai backup dan restore aman per toko |
 | PWA | Manifest, service worker, prompt instalasi, dan fallback offline tersedia. Instalasi perangkat nyata masih perlu diverifikasi melalui HTTPS |
 | Struk transaksi | Implementasi tersedia; layout cetak ditujukan untuk printer thermal 80 mm dan perlu diuji pada perangkat nyata |
 | Refund | Refund penuh tersedia untuk Owner/Admin; stok dikembalikan dan pergerakan stok dicatat |
@@ -318,7 +318,7 @@ Garis besar proses deployment:
 6. Konfigurasikan document root ke direktori `public` sesuai petunjuk hosting.
 7. Aktifkan HTTPS, buat domain publik, lalu uji seluruh alur aplikasi.
 
-Perintah dan konfigurasi spesifik dapat berbeda antar-provider. Periksa harga, batas resource, persistent storage, backup database, dan kebijakan platform terlebih dahulu. **Belum tersedia demo publik resmi yang dijamin aktif untuk repository ini.**
+Perintah dan konfigurasi spesifik dapat berbeda antar-provider. Periksa harga, batas resource, persistent storage, backup database, dan kebijakan platform terlebih dahulu. Pada paket gratis EthioDeploy, aplikasi dapat tidur setelah 30 menit tanpa trafik; request pertama setelah tidur dapat memerlukan waktu untuk bangun. Paket berbayar diperlukan bila aplikasi harus selalu aktif.
 
 ## Backup Database
 
