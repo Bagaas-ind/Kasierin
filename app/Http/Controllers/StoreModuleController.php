@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -42,7 +43,8 @@ class StoreModuleController extends Controller
             ],
             'customers' => ['rows' => DB::table('customers')->where('store_id', $storeId)->latest()->paginate(25)],
             'suppliers' => ['rows' => DB::table('suppliers')->where('store_id', $storeId)->latest()->paginate(25)],
-            'settings' => request()->user()->hasRole('owner')\n                ? ['teamMembers' => User::where('store_id', $storeId)->orderBy('role')->orderBy('name')->get()]\n                : [],
+            'settings' => request()->user()->hasRole('owner')
+                ? ['teamMembers' => User::where('store_id', $storeId)->orderBy('role')->orderBy('name')->get()]\n                : [],
         };
         return view('modules.show', ['module'=>$module, ...$data]);
     }
