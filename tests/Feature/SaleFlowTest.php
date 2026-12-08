@@ -86,4 +86,20 @@ class SaleFlowTest extends TestCase {
   $this->assertDatabaseCount('stock_movements',1);
  }
 
+
+ public function test_cashier_cannot_sell_a_product_from_another_store(): void {
+  $storeA=\App\Models\Store::create(['name'=>'Store A','slug'=>'store-a','is_active'=>true]);
+  $storeB=\App\Models\Store::create(['name'=>'Store B','slug'=>'store-b','is_active'=>true]);
+  $cashier=User::create(['store_id'=>$storeA->id,'name'=>'Cashier A','email'=>'cashier-a@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
+  $foreignProduct=Product::create(['store_id'=>$storeB->id,'sku'=>'FOREIGN-001','name'=>'Produk Toko B','unit'=>'pcs','cost_price'=>1000,'selling_price'=>5000,'stock'=>4,'minimum_stock'=>1,'is_active'=>true]);
+
+  $this->loginWithPosPin($cashier)->postJson(route('sales.store'),[
+   'payment_method'=>'Tunai','paid_amount'=>5000,
+   'items'=>[['product_id'=>$foreignProduct->id,'quantity'=>1]],
+  ])->assertUnprocessable();
+
+  $this->assertDatabaseCount('sales',0);
+  $this->assertDatabaseHas('products',['id'=>$foreignProduct->id,'stock'=>4]);
+ }
+
 }
