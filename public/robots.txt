@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+
+Disallow: /auth/
+Disallow: /dashboard
+Disallow: /pos
+Disallow: /pos-pin/
+Disallow: /products
+Disallow: /purchases
+Disallow: /sales
+Disallow: /modul/
+Disallow: /team
+Disallow: /reports/
+Disallow: /backups
+
+Sitemap: https://kasierin.ethiodeploy.app/sitemap.xml
