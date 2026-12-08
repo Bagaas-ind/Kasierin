@@ -20,7 +20,7 @@
     </style>
 </head>
 <body>
-<header class="top"><div class="brand">kasierin<span>.</span></div><span class="badge-platform"><i class="bi bi-shield-lock me-1"></i> PLATFORM OWNER</span></header>
+<header class="top"><div class="brand">kasierin<span>.</span></div><div class="d-flex align-items-center gap-3"><span class="badge-platform"><i class="bi bi-shield-lock me-1"></i> FOUNDER</span><form method="POST" action="{{ route('platform.logout') }}">@csrf<button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Keluar</button></form></div></header>
 <main class="wrap">
     <section class="heading">
         <div><div class="eyebrow">PLATFORM OVERVIEW</div><h1>Pertumbuhan Toko</h1><p>Pantau setiap toko yang berhasil mendaftar ke Kasierin.</p></div>
@@ -53,7 +53,7 @@
         </div>
         @if($stores->hasPages())<div class="pagination">{{ $stores->links() }}</div>@endif
     </section>
-    <p class="small text-secondary mt-3"><i class="bi bi-lock me-1"></i> Halaman privat. Hanya email platform owner yang dikonfigurasi di server yang dapat mengakses data ini.</p>
+    <p class="small text-secondary mt-3"><i class="bi bi-lock me-1"></i> Halaman privat. Hanya sesi Founder yang berhasil diautentikasi melalui kredensial server yang dapat mengakses data ini.</p>
 </main>
 </body>
 </html>
