@@ -12,7 +12,7 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable, BelongsToStore;
 
-    protected $fillable = ['store_id', 'name', 'email', 'password', 'role', 'is_active'];
+    protected $fillable = ['store_id', 'name', 'email', 'google_id', 'password', 'role', 'is_active'];
     protected $hidden = ['password', 'remember_token', 'pos_pin'];
 
     protected function casts(): array
