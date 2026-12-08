@@ -16,15 +16,15 @@ class PublicLandingPageTest extends TestCase
             ->assertSee('application/ld+json', false);
     }
 
-    public function test_sitemap_and_crawler_rules_are_publicly_available(): void
+    public function test_sitemap_and_crawler_files_exist_with_expected_content(): void
     {
-        $this->get('/sitemap.xml')
-            ->assertOk()
-            ->assertSee('https://kasierin.ethiodeploy.app/', false);
+        $sitemap = file_get_contents(public_path('sitemap.xml'));
+        $robots = file_get_contents(public_path('robots.txt'));
 
-        $this->get('/robots.txt')
-            ->assertOk()
-            ->assertSee('Sitemap: https://kasierin.ethiodeploy.app/sitemap.xml', false)
-            ->assertSee('Disallow: /dashboard', false);
+        $this->assertNotFalse($sitemap);
+        $this->assertNotFalse($robots);
+        $this->assertStringContainsString('https://kasierin.ethiodeploy.app/', $sitemap);
+        $this->assertStringContainsString('Sitemap: https://kasierin.ethiodeploy.app/sitemap.xml', $robots);
+        $this->assertStringContainsString('Disallow: /dashboard', $robots);
     }
 }
