@@ -206,6 +206,177 @@
     };
     const fmt = value => 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
     const $ = id => document.getElementById(id);
+    const storeId = Number('{{ auth()->user()->store_id }}');
+    const productGrid = $('posProductGrid');
+    let catalogProducts = null;
+    let catalogCategories = [];
+
+    const offlineDb = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) { reject(new Error('IndexedDB tidak tersedia')); return; }
+        const request = indexedDB.open('kasierin-pos-offline-v1', 1);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('catalog')) db.createObjectStore('catalog', {keyPath: 'storeId'});
+            if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', {keyPath: 'id'});
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Database offline tidak dapat dibuka'));
+    });
+    const dbRequest = async (storeName, mode, operation) => {
+        const db = await offlineDb;
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, mode);
+            const request = operation(tx.objectStore(storeName));
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    };
+    const saveCatalog = record => dbRequest('catalog', 'readwrite', store => store.put(record));
+    const loadCatalog = () => dbRequest('catalog', 'readonly', store => store.get(storeId));
+    const saveOutbox = record => dbRequest('outbox', 'readwrite', store => store.put(record));
+    const loadOutbox = () => dbRequest('outbox', 'readonly', store => store.getAll());
+
+    const setOfflineStatus = (message, kind = 'info') => {
+        const status = $('offlineStatus');
+        if (!status) return;
+        status.className = 'alert alert-' + kind + ' py-2 small mb-3';
+        status.textContent = message;
+    };
+    const renderCatalog = () => {
+        if (!Array.isArray(catalogProducts) || !productGrid) return;
+        const search = ($('productSearch').value || '').trim().toLocaleLowerCase('id-ID');
+        const category = $('categoryFilter').value;
+        const filtered = catalogProducts.filter(product => {
+            const matchesSearch = !search || [product.name, product.sku, product.barcode || '']
+                .some(value => String(value).toLocaleLowerCase('id-ID').includes(search));
+            const matchesCategory = !category || String(product.category_id || '') === category;
+            return matchesSearch && matchesCategory;
+        });
+        productGrid.replaceChildren();
+        if (!filtered.length) {
+            const emptyCol = document.createElement('div');
+            emptyCol.className = 'col-12';
+            const empty = document.createElement('div');
+            empty.className = 'pos-empty';
+            const title = document.createElement('strong');
+            title.textContent = 'Produk tidak ditemukan';
+            const hint = document.createElement('span');
+            hint.textContent = 'Coba kata kunci atau kategori yang berbeda.';
+            empty.append(title, hint);
+            emptyCol.append(empty);
+            productGrid.append(emptyCol);
+        }
+        filtered.forEach(product => {
+            const col = document.createElement('div');
+            col.className = 'col-sm-6 col-lg-4';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'pos-product w-100 text-start';
+            button.dataset.id = product.id;
+            button.dataset.name = product.name;
+            button.dataset.price = product.price;
+            button.dataset.stock = product.stock;
+            button.disabled = Number(product.stock) < 1;
+            const top = document.createElement('span');
+            top.className = 'pos-product-top';
+            const icon = document.createElement('span');
+            icon.className = 'pos-product-icon';
+            const iconGlyph = document.createElement('i');
+            iconGlyph.className = 'bi bi-box-seam';
+            icon.append(iconGlyph);
+            const badge = document.createElement('span');
+            badge.className = 'stock-badge ' + (product.stock < 1 ? 'stock-empty' : product.stock <= product.minimum_stock ? 'stock-low' : 'stock-ready');
+            badge.textContent = product.stock < 1 ? 'Habis' : product.stock <= product.minimum_stock ? 'Stok menipis' : 'Tersedia';
+            top.append(icon, badge);
+            const name = document.createElement('strong');
+            name.textContent = product.name;
+            const detail = document.createElement('small');
+            detail.textContent = product.sku + ' · ' + product.stock + ' ' + product.unit;
+            const price = document.createElement('b');
+            price.textContent = fmt(Number(product.price));
+            button.append(top, name, detail, price);
+            col.append(button);
+            productGrid.append(col);
+        });
+        $('posProductCount').textContent = filtered.length + ' produk ditemukan' + (navigator.onLine ? '' : ' · katalog tersimpan');
+    };
+    const refreshOfflineCatalog = async () => {
+        try {
+            const response = await fetch('{{ route('pos.offline-catalog') }}', {
+                headers: {'Accept': 'application/json'},
+                credentials: 'same-origin',
+                cache: 'no-store'
+            });
+            if (!response.ok) throw new Error('Katalog server tidak dapat dimuat.');
+            const data = await response.json();
+            catalogProducts = data.products || [];
+            catalogCategories = data.categories || [];
+            await saveCatalog({storeId, products: catalogProducts, categories: catalogCategories, generatedAt: data.generated_at});
+            const selected = $('categoryFilter').value;
+            $('categoryFilter').replaceChildren(new Option('Semua kategori', ''));
+            catalogCategories.forEach(category => $('categoryFilter').add(new Option(category.name, category.id)));
+            $('categoryFilter').value = selected;
+            renderCatalog();
+            setOfflineStatus('Online · katalog offline diperbarui ' + new Date(data.generated_at).toLocaleString('id-ID'), 'success');
+        } catch (error) {
+            try {
+                const cached = await loadCatalog();
+                if (!cached || Number(cached.storeId) !== storeId) throw error;
+                catalogProducts = cached.products || [];
+                catalogCategories = cached.categories || [];
+                const selected = $('categoryFilter').value;
+                $('categoryFilter').replaceChildren(new Option('Semua kategori', ''));
+                catalogCategories.forEach(category => $('categoryFilter').add(new Option(category.name, category.id)));
+                $('categoryFilter').value = selected;
+                renderCatalog();
+                setOfflineStatus('Mode offline · memakai katalog tersimpan (' + new Date(cached.generatedAt).toLocaleString('id-ID') + '). Stok akan divalidasi server saat sinkronisasi.', 'warning');
+            } catch (cacheError) {
+                setOfflineStatus('Katalog offline belum tersedia. Buka POS saat online terlebih dahulu.', 'warning');
+            }
+        }
+    };
+    const syncPendingSales = async () => {
+        if (!navigator.onLine) return;
+        try {
+            const records = (await loadOutbox()).filter(record => record.storeId === storeId && record.status === 'pending');
+            if (!records.length) return;
+            let synced = 0;
+            for (const record of records) {
+                try {
+                    const response = await fetch('{{ route('sales.store') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify(record.payload)
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (response.ok) {
+                        await saveOutbox({...record, status: 'synced', invoiceNumber: payload.sale?.invoice_number, receiptUrl: payload.sale?.receipt_url, syncedAt: new Date().toISOString()});
+                        synced++;
+                    } else if (response.status === 422) {
+                        await saveOutbox({...record, status: 'needs_review', error: Object.values(payload.errors || {}).flat().join(' ') || payload.message || 'Stok atau data transaksi perlu diperiksa.'});
+                    } else if ([401, 403, 419].includes(response.status)) {
+                        setOfflineStatus('Ada transaksi offline menunggu. Sesi perlu diperbarui sebelum sinkronisasi.', 'warning');
+                        return;
+                    } else {
+                        return;
+                    }
+                } catch (error) { return; }
+            }
+            if (synced) setOfflineStatus(synced + ' transaksi offline berhasil disinkronkan. Periksa riwayat transaksi untuk struk.', 'success');
+            const unresolved = (await loadOutbox()).filter(record => record.storeId === storeId && record.status === 'needs_review');
+            if (unresolved.length) setOfflineStatus(unresolved.length + ' transaksi offline perlu pemeriksaan stok/data sebelum dicatat.', 'warning');
+        } catch (error) {
+            setOfflineStatus('Penyimpanan offline belum siap pada perangkat ini.', 'warning');
+        }
+    };
+    const queueOfflineSale = async payload => {
+        await saveOutbox({id: payload.client_request_id, storeId, payload, status: 'pending', createdAt: new Date().toISOString()});
+    };
     const itemsEl = $('cartItems');
     const discountEl = $('discountInput');
     const paidEl = $('paidAmount');
