@@ -242,6 +242,22 @@
         status.className = 'alert alert-' + kind + ' py-2 small mb-3';
         status.textContent = message;
     };
+    const refreshCartFromCatalog = () => {
+        if (!Array.isArray(catalogProducts)) return;
+        const byId = new Map(catalogProducts.map(product => [Number(product.id), product]));
+        cart.forEach((item, id) => {
+            const latest = byId.get(Number(id));
+            if (!latest || Number(latest.stock) < 1) {
+                cart.delete(id);
+                return;
+            }
+            item.name = latest.name;
+            item.price = Number(latest.price);
+            item.stock = Number(latest.stock);
+            item.qty = Math.min(item.qty, item.stock);
+        });
+        render();
+    };
     const renderCatalog = () => {
         if (!Array.isArray(catalogProducts) || !productGrid) return;
         const search = ($('productSearch').value || '').trim().toLocaleLowerCase('id-ID');
@@ -311,6 +327,7 @@
             const data = await response.json();
             catalogProducts = data.products || [];
             catalogCategories = data.categories || [];
+            refreshCartFromCatalog();
             await saveCatalog({storeId, products: catalogProducts, categories: catalogCategories, generatedAt: data.generated_at});
             const selected = $('categoryFilter').value;
             $('categoryFilter').replaceChildren(new Option('Semua kategori', ''));
@@ -324,6 +341,7 @@
                 if (!cached || Number(cached.storeId) !== storeId) throw error;
                 catalogProducts = cached.products || [];
                 catalogCategories = cached.categories || [];
+                refreshCartFromCatalog();
                 const selected = $('categoryFilter').value;
                 $('categoryFilter').replaceChildren(new Option('Semua kategori', ''));
                 catalogCategories.forEach(category => $('categoryFilter').add(new Option(category.name, category.id)));
@@ -375,7 +393,30 @@
         }
     };
     const queueOfflineSale = async payload => {
-        await saveOutbox({id: payload.client_request_id, storeId, payload, status: 'pending', createdAt: new Date().toISOString()});
+        const db = await offlineDb;
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(['catalog', 'outbox'], 'readwrite');
+            const catalogStore = tx.objectStore('catalog');
+            const outboxStore = tx.objectStore('outbox');
+            outboxStore.put({id: payload.client_request_id, storeId, payload, status: 'pending', createdAt: new Date().toISOString()});
+            const request = catalogStore.get(storeId);
+            request.onsuccess = () => {
+                const cached = request.result;
+                if (!cached) return;
+                const quantities = new Map(payload.items.map(item => [Number(item.product_id), Number(item.quantity)]));
+                cached.products = cached.products.map(product => ({
+                    ...product,
+                    stock: Math.max(0, Number(product.stock) - (quantities.get(Number(product.id)) || 0))
+                }));
+                catalogStore.put(cached);
+                catalogProducts = cached.products;
+            };
+            request.onerror = () => reject(request.error);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('Penyimpanan offline dibatalkan'));
+        });
+        renderCatalog();
     };
     const itemsEl = $('cartItems');
     const discountEl = $('discountInput');
