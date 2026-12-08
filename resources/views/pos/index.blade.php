@@ -372,6 +372,7 @@
             $('customerPhone').value = '';
             $('paymentMethod').value = 'Tunai';
             render();
+            closeMobileCart();
         } catch (error) {
             $('posMessage').textContent = error.message;
         } finally {
