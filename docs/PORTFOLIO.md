@@ -6,7 +6,8 @@
 
 - **Demo:** https://kasierin.ethiodeploy.app/
 - **Repository:** https://github.com/Bagaas-ind/Kasierin
-- **Rilis stabil awal:** [v1.0.0](https://github.com/Bagaas-ind/Kasierin/releases/tag/v1.0.0)
+- **Rilis stabil awal:** [v1.0.0](https://github.com/Bagaas-ind/Kasierin/releases/tag/v1.0.0) (rilis awal; fitur terbaru berada di branch `main`)
+- **Founder dashboard:** `/platform/login` (akses privat, bukan akun demo publik)
 - **Maintainer:** [Bagaas-ind](https://github.com/Bagaas-ind)
 - **Lisensi:** MIT
 
@@ -23,6 +24,8 @@ Operasional toko kecil sering tersebar di pencatatan manual dan beberapa alat te
 - Pencatatan pembelian dan supplier.
 - Riwayat transaksi, struk, dan proses refund sesuai role.
 - Role Owner, Admin, dan Kasir.
+- Founder Control Center dengan autentikasi terpisah dari akun toko.
+- Analitik lintas toko: registrasi, akun, status toko, inventori, transaksi selesai, dan omzet.
 - Isolasi data antar-toko (multi-tenant).
 - Laporan dan ekspor spreadsheet.
 - PWA installable dengan tampilan responsif.
@@ -40,6 +43,12 @@ Operasional toko kecil sering tersebar di pencatatan manual dan beberapa alat te
 | Spreadsheet | PhpSpreadsheet |
 | Testing | PHPUnit 12 |
 | CI | GitHub Actions |
+
+## Founder Control Center
+
+Founder memiliki jalur autentikasi privat tersendiri menggunakan kredensial dari environment hosting (`KASIERIN_FOUNDER_EMAIL` dan `KASIERIN_FOUNDER_PASSWORD`). Akun Founder tidak dibuat sebagai pengguna tenant dan tidak menambah jumlah pendaftaran toko. Middleware khusus melindungi dashboard lintas tenant. Ringkasan omzet hanya menghitung transaksi berstatus selesai dan mengecualikan transaksi yang telah direfund. Kredensial Founder tidak disediakan sebagai akun demo dan tidak boleh dipublikasikan.
+
+Dashboard menampilkan metrik pertumbuhan toko, jumlah akun dan role, status toko, inventori, tren registrasi, tren omzet, serta daftar pendaftaran dan transaksi terbaru. Data yang terlihat bergantung pada aktivitas nyata yang tersimpan di database production.
 
 ## Arsitektur dan keputusan teknis
 
@@ -75,7 +84,7 @@ Workflow GitHub Actions pada repository menjalankan tahapan berikut:
 6. Migrasi database MySQL.
 7. Automated test menggunakan PHPUnit.
 
-**Status pemeriksaan pada merge UI terbaru:** GitHub Actions berhasil pada commit `c625769b616d0933a7ee064df4a92be3665805a6`. Ini membuktikan pipeline tersebut selesai tanpa kegagalan pada commit itu; bukan klaim bahwa seluruh skenario produksi atau audit keamanan independen telah dilakukan.
+**Status pemeriksaan pada merge Founder Control Center:** GitHub Actions berhasil pada commit `0922f4576ac74f59d864613e542868ffa294003b` (merge PR #15, 8 Desember 2026). Pipeline menyelesaikan pemeriksaan sintaks PHP, instalasi dependency, build frontend, migrasi MySQL, dan automated test. Ini membuktikan workflow berhasil pada commit tersebut; bukan klaim bahwa seluruh skenario produksi atau audit keamanan independen telah dilakukan. [Lihat workflow](https://github.com/Bagaas-ind/Kasierin/actions/runs/48120876133).
 
 ## Tantangan dan pembelajaran
 
@@ -91,6 +100,7 @@ Workflow GitHub Actions pada repository menjalankan tahapan berikut:
 - POS belum mendukung pencatatan transaksi offline dan sinkronisasi otomatis.
 - Backup dan restore database yang aman untuk skenario multi-tenant belum diaktifkan pada route aplikasi.
 - Audit keamanan independen belum dilakukan.
+- Dashboard Founder memerlukan konfigurasi rahasia `KASIERIN_FOUNDER_EMAIL` dan `KASIERIN_FOUNDER_PASSWORD` pada environment server; kredensial tidak tersedia untuk pengunjung demo umum.
 - Ketersediaan demo bergantung pada layanan hosting dan konfigurasi deployment.
 
 ## Cara menjalankan secara lokal
@@ -117,4 +127,4 @@ Gunakan hanya akun demo lokal yang disediakan oleh seeder. Jangan gunakan kreden
 
 ## Status proyek
 
-Kasierin merupakan proyek open-source yang memiliki demo online dan rilis stabil awal. Pengembangan berlanjut melalui perbaikan UI, dokumentasi, pengujian, dan peningkatan kualitas. Fitur yang belum tersedia dicantumkan secara terbuka pada README agar ekspektasi pengguna tetap akurat.
+Kasierin merupakan proyek open-source dengan demo online, rilis stabil awal, dan pengembangan lanjutan pada branch `main`. Founder Control Center telah ditambahkan setelah rilis awal v1.0.0. Status workflow CI terbaru yang dirujuk di atas berhasil; deployment production tetap bergantung pada hosting dan konfigurasi environment.
