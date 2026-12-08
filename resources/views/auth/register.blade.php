@@ -12,6 +12,14 @@
 .form-label{font-size:11px;font-weight:700;color:#344258;margin-bottom:7px}.form-control{min-height:45px;border-color:#dfe5ed;border-radius:9px;font-size:12px;padding:10px 12px}.form-control:focus{border-color:#6d96e4;box-shadow:0 0 0 3px #4778e81c}.btn-primary{min-height:47px;background:#356ed8;border-color:#356ed8;border-radius:9px;font-size:12px;font-weight:700;box-shadow:0 7px 17px #356ed829}.btn-primary:hover{background:#285bb8;border-color:#285bb8}.error-box{padding:11px 13px;border:1px solid #f2d2d0;border-radius:9px;background:#fff6f5;color:#b54740;font-size:11px}
 .footer-link{margin-top:21px;text-align:center;color:#8794a7;font-size:11px}.footer-link a{color:#356ed8;font-weight:700;text-decoration:none}
 @media(max-width:520px){body{padding:12px}.register-shell{padding:27px 22px;border-radius:17px}.register-shell h1{font-size:25px}.eyebrow{margin-top:23px}}
+
+/* Registration uses the same visual language as the sign-in screen */
+body{background:linear-gradient(135deg,#eaf1fc 0%,#f3f6fb 48%,#e8effa 100%)}
+.register-shell{background:#f8faff;border-color:#dce6f3;box-shadow:0 25px 75px rgba(16,41,75,.13)}
+.brand{color:#10294b}
+.form-control{background:#fff;border-color:#d9e3f0}
+.btn-primary{background:linear-gradient(110deg,#356ed8,#477fe7);border:0}
+.footer-link{padding-top:18px;border-top:1px solid #e5ebf4}
 </style></head><body>
 <section class="register-shell">
 <a class="brand" href="{{ route('login') }}">kasierin<span>.</span></a><span class="caption">STORE MANAGEMENT</span>
