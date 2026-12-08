@@ -82,7 +82,7 @@ class GoogleAuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($owner);
         $this->assertSame('google-sub-123', $owner->fresh()->google_id);
-        $this->assertDatabaseCount('stores', 1);
+        $this->assertDatabaseCount('stores', 2); // One legacy store is seeded by the tenant migration.
     }
 
     public function test_google_callback_rejects_invalid_state_and_unverified_email(): void
