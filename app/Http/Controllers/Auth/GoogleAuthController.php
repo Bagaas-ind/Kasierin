@@ -19,7 +19,8 @@ class GoogleAuthController extends Controller
     {
         abort_unless(config('google.client_id') && config('google.client_secret'), 503, 'Login Google belum dikonfigurasi oleh administrator.');
         $state = Str::random(64);
-        $request->session()->put('google_oauth_state', $state);
+        $nonce = Str::random(64);
+        $request->session()->put(['google_oauth_state' => $state, 'google_oauth_nonce' => $nonce]);
 
         $query = http_build_query([
             'client_id' => config('google.client_id'),
@@ -27,6 +28,7 @@ class GoogleAuthController extends Controller
             'response_type' => 'code',
             'scope' => 'openid email profile',
             'state' => $state,
+            'nonce' => $nonce,
             'prompt' => 'select_account',
         ]);
 
@@ -36,6 +38,7 @@ class GoogleAuthController extends Controller
     public function callback(Request $request): RedirectResponse
     {
         $expected = (string) $request->session()->pull('google_oauth_state');
+        $expectedNonce = (string) $request->session()->pull('google_oauth_nonce');
         abort_unless($expected !== '' && hash_equals($expected, (string) $request->query('state')), 419, 'Sesi Google tidak valid. Silakan coba lagi.');
         if ($request->filled('error') || ! $request->filled('code')) {
             return redirect()->route('login')->withErrors(['email' => 'Proses masuk Google dibatalkan.']);
@@ -56,6 +59,7 @@ class GoogleAuthController extends Controller
         abort_unless(
             $identity->successful()
             && hash_equals((string) config('google.client_id'), (string) $identity->json('aud'))
+            && $expectedNonce !== '' && hash_equals($expectedNonce, (string) $identity->json('nonce'))
             && filter_var($identity->json('email'), FILTER_VALIDATE_EMAIL)
             && filter_var($identity->json('email_verified'), FILTER_VALIDATE_BOOLEAN),
             401,
