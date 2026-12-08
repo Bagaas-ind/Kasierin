@@ -4,29 +4,19 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class StoreRegistrationAnalyticsController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(): View
     {
-        $superAdminEmail = mb_strtolower(trim((string) config('kasierin.superadmin_email')));
-        $authenticatedEmail = mb_strtolower(trim((string) $request->user()->email));
-
-        abort_unless(
-            $superAdminEmail !== '' && hash_equals($superAdminEmail, $authenticatedEmail),
-            404
-        );
-
-        // Platform analytics must see all tenants, bypassing the authenticated
-        // platform owner's normal tenant scope only for these guarded queries.
+        // Access is enforced by EnsureFounderSession before this controller runs.
+        // The founder has no tenant account, so platform queries intentionally span all stores.
         $registeredStores = fn () => Store::query()
             ->where('slug', '!=', 'toko-utama-legacy')
             ->whereHas('users', fn ($query) => $query
                 ->withoutGlobalScope('store')
-                ->where('role', 'owner')
-                ->where('email', '!=', $superAdminEmail));
+                ->where('role', 'owner'));
 
         $totalStores = $registeredStores()->count();
         $storesToday = $registeredStores()
