@@ -52,7 +52,14 @@ self.addEventListener('fetch', event => {
         return response;
       }).catch(async () => {
         const cache = await caches.open(POS_CACHE);
-        return (await cache.match(POS_SHELL_KEY)) || (await caches.match('/offline.html'));
+        const cached = await cache.match(POS_SHELL_KEY);
+        if (!cached) return caches.match('/offline.html');
+        const offlineUntil = Number(cached.headers.get('X-Kasierin-Offline-Until') || 0);
+        if (!offlineUntil || Date.now() / 1000 > offlineUntil) {
+          await cache.delete(POS_SHELL_KEY);
+          return caches.match('/offline.html');
+        }
+        return cached;
       }));
       return;
     }
