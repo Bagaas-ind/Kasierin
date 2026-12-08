@@ -64,4 +64,26 @@ class SaleFlowTest extends TestCase {
   $this->actingAs($cashier)->get(route('sales.receipt',$sale))->assertForbidden();
  }
 
+
+ public function test_retried_sale_with_same_client_request_id_is_processed_only_once(): void {
+  $user=User::create(['name'=>'Kasir Idempotency','email'=>'idempotency@example.com','password'=>bcrypt('password'),'role'=>'kasir','is_active'=>true]);
+  $product=Product::create(['sku'=>'IDEMP-001','name'=>'Produk Idempotent','unit'=>'pcs','cost_price'=>3000,'selling_price'=>9000,'stock'=>5,'minimum_stock'=>1,'is_active'=>true]);
+  $payload=[
+   'client_request_id'=>'8b7f1df2-0c8e-4a57-8c51-71a5c3b0d220',
+   'payment_method'=>'Tunai','paid_amount'=>18000,'discount'=>0,
+   'items'=>[['product_id'=>$product->id,'quantity'=>2]],
+  ];
+
+  $this->loginWithPosPin($user)->postJson(route('sales.store'),$payload)
+   ->assertCreated()->assertJsonPath('sale.total',18000);
+  $firstInvoice=\App\Models\Sale::query()->value('invoice_number');
+
+  $this->postJson(route('sales.store'),$payload)
+   ->assertOk()->assertJsonPath('sale.invoice_number',$firstInvoice);
+
+  $this->assertDatabaseCount('sales',1);
+  $this->assertDatabaseHas('products',['id'=>$product->id,'stock'=>3]);
+  $this->assertDatabaseCount('stock_movements',1);
+ }
+
 }
