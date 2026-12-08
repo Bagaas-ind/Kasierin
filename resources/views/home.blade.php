@@ -21,8 +21,8 @@
     <meta name="twitter:description" content="Aplikasi POS berbasis web untuk membantu operasional UMKM Indonesia.">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
+      "@@context": "https://schema.org",
+      "@@type": "SoftwareApplication",
       "name": "Kasierin",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
