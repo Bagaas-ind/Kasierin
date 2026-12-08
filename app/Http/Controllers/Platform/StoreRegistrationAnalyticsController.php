@@ -21,7 +21,9 @@ class StoreRegistrationAnalyticsController extends Controller
 
         $registeredStores = Store::query()
             ->where('slug', '!=', 'toko-utama-legacy')
-            ->whereHas('users', fn ($query) => $query->where('role', 'owner'));
+            ->whereHas('users', fn ($query) => $query
+                ->where('role', 'owner')
+                ->where('email', '!=', $superAdminEmail));
 
         $totalStores = (clone $registeredStores)->count();
         $storesToday = (clone $registeredStores)->whereDate('created_at', today())->count();
