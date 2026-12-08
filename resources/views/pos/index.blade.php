@@ -13,6 +13,7 @@
     </a>
 </div>
 
+<div id="offlineStatus" class="alert alert-info py-2 small mb-3" role="status" aria-live="polite">Memuat katalog produk untuk penggunaan offline…</div>
 <div class="row g-3 align-items-start">
     <section class="col-xl-7">
         <div class="card p-3 p-lg-4">
@@ -26,7 +27,7 @@
                         <a href="{{ route('pos.index', request()->except('q', 'page')) }}" class="pos-clear-search" aria-label="Hapus pencarian"><i class="bi bi-x-lg"></i></a>
                     @endif
                 </div>
-                <select name="category" class="form-select pos-category" aria-label="Filter kategori" onchange="this.form.submit()">
+                <select id="categoryFilter" name="category" class="form-select pos-category" aria-label="Filter kategori" onchange="this.form.submit()">
                     <option value="">Semua kategori</option>
                     @foreach($categories as $category)
                         <option value="{{ $category->id }}" @selected((string)request('category') === (string)$category->id)>{{ $category->name }}</option>
@@ -38,12 +39,12 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h2 class="pos-section-title mb-1">Daftar produk</h2>
-                    <span class="text-secondary small">{{ $products->total() }} produk ditemukan</span>
+                    <span id="posProductCount" class="text-secondary small">{{ $products->total() }} produk ditemukan</span>
                 </div>
                 <span class="pos-shortcut d-none d-md-inline"><kbd>/</kbd> Cari produk</span>
             </div>
 
-            <div class="row g-2">
+            <div class="row g-2" id="posProductGrid">
                 @forelse($products as $p)
                     <div class="col-sm-6 col-lg-4">
                         <button type="button" class="pos-product w-100 text-start"
