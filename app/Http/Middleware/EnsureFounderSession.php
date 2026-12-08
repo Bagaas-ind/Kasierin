@@ -10,7 +10,7 @@ class EnsureFounderSession
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->session()->boolean('kasierin_founder_authenticated')) {
+        if (! $request->session()->get('kasierin_founder_authenticated', false)) {
             return redirect()->route('platform.login');
         }
 
