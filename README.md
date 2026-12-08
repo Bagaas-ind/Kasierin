@@ -7,7 +7,8 @@
 
 <p align="center">
   <a href="https://kasierin.ethiodeploy.app/"><img src="https://img.shields.io/badge/DEMO-ONLINE-16a34a?style=for-the-badge" alt="Demo Kasierin"></a>
-  <a href="https://github.com/Bagaas-ind/Kasierin/releases/latest"><img src="https://img.shields.io/badge/RELEASE-v1.0.0-blue?style=for-the-badge" alt="Latest Release"></a>
+  <a href="https://github.com/Bagaas-ind/Kasierin/actions/workflows/ci.yml"><img src="https://github.com/Bagaas-ind/Kasierin/actions/workflows/ci.yml/badge.svg?branch=main" alt="Laravel CI"></a>
+  <a href="https://github.com/Bagaas-ind/Kasierin/releases/latest"><img src="https://img.shields.io/github/v/release/Bagaas-ind/Kasierin?display_name=tag&sort=semver" alt="Latest Release"></a>
 </p>
 
 <p align="center">
@@ -23,13 +24,14 @@ Kasierin adalah aplikasi **Point of Sale (POS) berbasis web** untuk membantu pem
 
 **Demo:** https://kasierin.ethiodeploy.app/  
 **Repository:** https://github.com/Bagaas-ind/Kasierin  
-**Rilis stabil:** [Kasierin v1.0.0](https://github.com/Bagaas-ind/Kasierin/releases/tag/v1.0.0)
+**Rilis stabil awal:** [Kasierin v1.0.0](https://github.com/Bagaas-ind/Kasierin/releases/tag/v1.0.0) · **Studi kasus portofolio:** [Dokumentasi proyek](docs/PORTFOLIO.md)
 
 ---
 
 ## Daftar Isi
 
 - [Fitur Utama](#fitur-utama)
+- [Highlight Engineering](#highlight-engineering)
 - [Role dan Hak Akses](#role-dan-hak-akses)
 - [Teknologi](#teknologi)
 - [Persyaratan Sistem](#persyaratan-sistem)
@@ -46,6 +48,7 @@ Kasierin adalah aplikasi **Point of Sale (POS) berbasis web** untuk membantu pem
 - [Roadmap](#roadmap)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
+- [Kebijakan Keamanan](#kebijakan-keamanan)
 
 ## Fitur Utama
 
@@ -84,6 +87,17 @@ Kasierin adalah aplikasi **Point of Sale (POS) berbasis web** untuk membantu pem
 - Dapat dipasang ke layar utama perangkat yang mendukung PWA.
 - Tampilan responsif untuk desktop dan smartphone.
 - Halaman fallback ketika browser tidak dapat mengakses jaringan.
+
+## Highlight Engineering
+
+- **Isolasi tenant:** data operasional dikaitkan dengan toko dan diuji melalui feature test.
+- **Otorisasi backend:** akses modul diperiksa menggunakan middleware dan kebijakan route, bukan sekadar menyembunyikan elemen UI.
+- **Alur POS:** proses transaksi, proteksi PIN, dan pengelolaan stok memiliki pengujian otomatis.
+- **UI responsif:** workspace memakai palet navy-biru yang konsisten, dengan dukungan mode terang/gelap dan penyesuaian layar mobile.
+- **PWA:** aplikasi dapat dipasang pada perangkat yang mendukung; kemampuan transaksi offline belum diklaim tersedia.
+- **CI:** GitHub Actions memeriksa sintaks PHP, dependency, build frontend, migration MySQL, dan PHPUnit pada push/pull request.
+
+Lihat [studi kasus portofolio](docs/PORTFOLIO.md) untuk ringkasan tujuan, keputusan teknis, tantangan, dan batasan proyek.
 
 ## Role dan Hak Akses
 
@@ -489,6 +503,10 @@ Sebelum mengirim pull request:
 6. Jangan sertakan credential atau data pribadi dalam commit.
 
 Untuk laporan bug, sertakan langkah reproduksi, hasil yang diharapkan, hasil aktual, serta versi PHP/database yang digunakan.
+
+## Kebijakan Keamanan
+
+Jika menemukan potensi kerentanan, jangan publikasikan detail yang dapat dieksploitasi melalui issue publik. Gunakan fitur **Report a vulnerability** pada tab Security repository jika tersedia. Jika fitur tersebut tidak tersedia, hubungi maintainer melalui profil GitHub repository. Lihat [SECURITY.md](SECURITY.md) untuk panduan pelaporan.
 
 ## Lisensi
 
