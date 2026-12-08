@@ -416,10 +416,23 @@
             const outboxStore = tx.objectStore('outbox');
             outboxStore.put({id: payload.client_request_id, storeId, payload, status: 'pending', createdAt: new Date().toISOString()});
             const request = catalogStore.get(storeId);
+            let queueError = null;
             request.onsuccess = () => {
                 const cached = request.result;
-                if (!cached) return;
+                if (!cached) {
+                    queueError = new Error('Katalog offline belum tersimpan. Hubungkan perangkat ke internet sebelum menggunakan checkout offline.');
+                    tx.abort();
+                    return;
+                }
                 const quantities = new Map(payload.items.map(item => [Number(item.product_id), Number(item.quantity)]));
+                for (const [productId, quantity] of quantities) {
+                    const product = cached.products.find(item => Number(item.id) === productId);
+                    if (!product || Number(product.stock) < quantity) {
+                        queueError = new Error('Stok lokal tidak mencukupi untuk salah satu produk. Perbarui katalog saat online.');
+                        tx.abort();
+                        return;
+                    }
+                }
                 cached.products = cached.products.map(product => ({
                     ...product,
                     stock: Math.max(0, Number(product.stock) - (quantities.get(Number(product.id)) || 0))
@@ -429,8 +442,8 @@
             };
             request.onerror = () => reject(request.error);
             tx.oncomplete = resolve;
-            tx.onerror = () => reject(tx.error);
-            tx.onabort = () => reject(tx.error || new Error('Penyimpanan offline dibatalkan'));
+            tx.onerror = () => reject(queueError || tx.error);
+            tx.onabort = () => reject(queueError || tx.error || new Error('Penyimpanan offline dibatalkan'));
         });
         renderCatalog();
     };
