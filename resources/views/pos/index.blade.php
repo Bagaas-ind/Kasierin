@@ -336,6 +336,11 @@
                 credentials: 'same-origin',
                 cache: 'no-store'
             });
+            if (response.redirected) {
+                setOfflineStatus('Sesi POS perlu diperbarui. Hubungkan perangkat dan buka kembali POS setelah verifikasi PIN.', 'warning');
+                return;
+            }
+            if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Katalog server tidak mengembalikan data JSON.');
             if (!response.ok) throw new Error('Katalog server tidak dapat dimuat.');
             const data = await response.json();
             catalogProducts = await reservePendingQuantities(data.products || []);
@@ -384,6 +389,10 @@
                         credentials: 'same-origin',
                         body: JSON.stringify(record.payload)
                     });
+                    if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+                        setOfflineStatus('Sesi POS perlu diperbarui sebelum transaksi offline dapat disinkronkan.', 'warning');
+                        return;
+                    }
                     const payload = await response.json().catch(() => ({}));
                     if (response.ok) {
                         await saveOutbox({...record, status: 'synced', invoiceNumber: payload.sale?.invoice_number, receiptUrl: payload.sale?.receipt_url, syncedAt: new Date().toISOString()});
