@@ -652,6 +652,7 @@
             $('paymentMethod').value = 'Tunai';
             render();
             closeMobileCart();
+            refreshOfflineCatalog();
         } catch (error) {
             if (checkoutPayload && (!navigator.onLine || error instanceof TypeError)) {
                 try {
