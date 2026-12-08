@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Platform;
+namespace App\\Http\\Controllers\\Platform;
 
-use App\Http\Controllers\Controller;
-use App\Models\Store;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Store;
+use Illuminate\\Http\\Request;
+use Illuminate\\View\\View;
 
 class StoreRegistrationAnalyticsController extends Controller
 {
@@ -19,19 +19,23 @@ class StoreRegistrationAnalyticsController extends Controller
             404
         );
 
-        $registeredStores = Store::query()
+        // Build a fresh query for each metric/list. Reusing cloned Eloquent
+        // builders can retain query state after aggregate operations.
+        $registeredStores = fn () => Store::query()
             ->where('slug', '!=', 'toko-utama-legacy')
             ->whereHas('users', fn ($query) => $query
                 ->where('role', 'owner')
                 ->where('email', '!=', $superAdminEmail));
 
-        $totalStores = (clone $registeredStores)->count();
-        $storesToday = (clone $registeredStores)->whereDate('created_at', today())->count();
-        $storesThisMonth = (clone $registeredStores)
+        $totalStores = $registeredStores()->count();
+        $storesToday = $registeredStores()
+            ->whereDate('created_at', today())
+            ->count();
+        $storesThisMonth = $registeredStores()
             ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->count();
 
-        $stores = (clone $registeredStores)
+        $stores = $registeredStores()
             ->with(['users' => fn ($query) => $query
                 ->where('role', 'owner')
                 ->select('id', 'store_id', 'name', 'email')])
