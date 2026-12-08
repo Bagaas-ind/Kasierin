@@ -1,8 +1,6 @@
 User-agent: *
 Allow: /
 
-Disallow: /login
-Disallow: /register
 Disallow: /auth/
 Disallow: /dashboard
 Disallow: /pos
