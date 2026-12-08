@@ -21,6 +21,7 @@ Route::view('/', 'home')->name('home');
 Route::get('/platform/login', [FounderSessionController::class, 'create'])->name('platform.login');
 Route::post('/platform/login', [FounderSessionController::class, 'store'])->middleware('throttle:5,1')->name('platform.login.store');
 Route::middleware(EnsureFounderSession::class)->prefix('platform')->name('platform.')->group(function () {
+    Route::get('/', fn () => redirect()->route('platform.store-registrations'))->name('dashboard');
     Route::get('/store-registrations', StoreRegistrationAnalyticsController::class)->name('store-registrations');
     Route::post('/logout', [FounderSessionController::class, 'destroy'])->name('logout');
 });
