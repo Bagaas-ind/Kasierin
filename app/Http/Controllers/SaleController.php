@@ -125,7 +125,9 @@ class SaleController extends Controller
             }
             $lines = [];
             $subtotal = 0;
-            foreach ($data['items'] as $item) {
+            $items = $data['items'];
+            usort($items, fn (array $left, array $right) => $left['product_id'] <=> $right['product_id']);
+            foreach ($items as $item) {
                 $product = Product::whereKey($item['product_id'])->lockForUpdate()->firstOrFail();
                 if (!$product->is_active) {
                     throw ValidationException::withMessages(['items' => "Produk {$product->name} sudah tidak aktif."]);
