@@ -16,6 +16,7 @@
 <h1 class="h3 fw-bold mt-2 mb-2">Buat akun Owner</h1>
 <p class="muted mb-4">Daftarkan toko dan buat akun pemilik untuk mulai menggunakan Kasierin.</p>
 @if($errors->any())<div class="error-box mb-3" role="alert">{{ $errors->first() }}</div>@endif
+@if(config('google.client_id'))<a href="{{ route('google.redirect') }}" class="btn btn-outline-secondary w-100 mb-3 py-2 fw-semibold"><strong class="me-2" style="color:#4285f4">G</strong> Daftar dengan Google</a><div class="text-center small text-secondary mb-3">atau isi formulir di bawah</div>@endif
 <form method="POST" action="{{ route('register.store') }}">
 @csrf
 <div class="mb-3"><label class="form-label" for="store_name">Nama toko</label><input class="form-control" id="store_name" name="store_name" value="{{ old('store_name') }}" maxlength="150" required autofocus placeholder="Contoh: Toko Berkah"></div>
