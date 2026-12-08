@@ -13,6 +13,7 @@
     </a>
 </div>
 
+<div id="offlineStatus" class="alert alert-info py-2 small mb-3" role="status" aria-live="polite">Memuat katalog produk untuk penggunaan offline…</div>
 <div class="row g-3 align-items-start">
     <section class="col-xl-7">
         <div class="card p-3 p-lg-4">
@@ -26,7 +27,7 @@
                         <a href="{{ route('pos.index', request()->except('q', 'page')) }}" class="pos-clear-search" aria-label="Hapus pencarian"><i class="bi bi-x-lg"></i></a>
                     @endif
                 </div>
-                <select name="category" class="form-select pos-category" aria-label="Filter kategori" onchange="this.form.submit()">
+                <select id="categoryFilter" name="category" class="form-select pos-category" aria-label="Filter kategori" >
                     <option value="">Semua kategori</option>
                     @foreach($categories as $category)
                         <option value="{{ $category->id }}" @selected((string)request('category') === (string)$category->id)>{{ $category->name }}</option>
@@ -38,12 +39,12 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h2 class="pos-section-title mb-1">Daftar produk</h2>
-                    <span class="text-secondary small">{{ $products->total() }} produk ditemukan</span>
+                    <span id="posProductCount" class="text-secondary small">{{ $products->total() }} produk ditemukan</span>
                 </div>
                 <span class="pos-shortcut d-none d-md-inline"><kbd>/</kbd> Cari produk</span>
             </div>
 
-            <div class="row g-2">
+            <div class="row g-2" id="posProductGrid">
                 @forelse($products as $p)
                     <div class="col-sm-6 col-lg-4">
                         <button type="button" class="pos-product w-100 text-start"
@@ -164,6 +165,28 @@
 (() => {
     const cart = new Map();
     const storageKey = 'kasierin-pos-cart-v1-{{ auth()->user()->store_id }}';
+    const requestStorageKey = storageKey + '-pending-request';
+    let pendingRequest = null;
+    try { pendingRequest = JSON.parse(sessionStorage.getItem(requestStorageKey) || 'null'); } catch (error) {}
+    const makeRequestId = () => {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+            const random = Math.random() * 16 | 0;
+            return (char === 'x' ? random : (random & 3 | 8)).toString(16);
+        });
+    };
+    const requestIdFor = payload => {
+        const fingerprint = JSON.stringify(payload);
+        if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) {
+            pendingRequest = {fingerprint, id: makeRequestId()};
+            try { sessionStorage.setItem(requestStorageKey, JSON.stringify(pendingRequest)); } catch (error) {}
+        }
+        return pendingRequest.id;
+    };
+    const clearPendingRequest = () => {
+        pendingRequest = null;
+        try { sessionStorage.removeItem(requestStorageKey); } catch (error) {}
+    };
     const persistCart = () => {
         try { sessionStorage.setItem(storageKey, JSON.stringify(Array.from(cart.values()))); } catch (error) {}
     };
@@ -183,6 +206,256 @@
     };
     const fmt = value => 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
     const $ = id => document.getElementById(id);
+    const storeId = Number('{{ auth()->user()->store_id }}');
+    const productGrid = $('posProductGrid');
+    let catalogProducts = null;
+    let catalogCategories = [];
+
+    const offlineDb = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) { reject(new Error('IndexedDB tidak tersedia')); return; }
+        const request = indexedDB.open('kasierin-pos-offline-v1', 1);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('catalog')) db.createObjectStore('catalog', {keyPath: 'storeId'});
+            if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', {keyPath: 'id'});
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Database offline tidak dapat dibuka'));
+    });
+    const dbRequest = async (storeName, mode, operation) => {
+        const db = await offlineDb;
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, mode);
+            const request = operation(tx.objectStore(storeName));
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    };
+    const saveCatalog = record => dbRequest('catalog', 'readwrite', store => store.put(record));
+    const loadCatalog = () => dbRequest('catalog', 'readonly', store => store.get(storeId));
+    const saveOutbox = record => dbRequest('outbox', 'readwrite', store => store.put(record));
+    const loadOutbox = () => dbRequest('outbox', 'readonly', store => store.getAll());
+
+    const setOfflineStatus = (message, kind = 'info') => {
+        const status = $('offlineStatus');
+        if (!status) return;
+        status.className = 'alert alert-' + kind + ' py-2 small mb-3';
+        status.textContent = message;
+    };
+    const refreshCartFromCatalog = () => {
+        if (!Array.isArray(catalogProducts)) return;
+        const byId = new Map(catalogProducts.map(product => [Number(product.id), product]));
+        cart.forEach((item, id) => {
+            const latest = byId.get(Number(id));
+            if (!latest || Number(latest.stock) < 1) {
+                cart.delete(id);
+                return;
+            }
+            item.name = latest.name;
+            item.price = Number(latest.price);
+            item.stock = Number(latest.stock);
+            item.qty = Math.min(item.qty, item.stock);
+        });
+        render();
+    };
+    const renderCatalog = () => {
+        if (!Array.isArray(catalogProducts) || !productGrid) return;
+        const search = ($('productSearch').value || '').trim().toLocaleLowerCase('id-ID');
+        const category = $('categoryFilter').value;
+        const filtered = catalogProducts.filter(product => {
+            const matchesSearch = !search || [product.name, product.sku, product.barcode || '']
+                .some(value => String(value).toLocaleLowerCase('id-ID').includes(search));
+            const matchesCategory = !category || String(product.category_id || '') === category;
+            return matchesSearch && matchesCategory;
+        });
+        productGrid.replaceChildren();
+        if (!filtered.length) {
+            const emptyCol = document.createElement('div');
+            emptyCol.className = 'col-12';
+            const empty = document.createElement('div');
+            empty.className = 'pos-empty';
+            const title = document.createElement('strong');
+            title.textContent = 'Produk tidak ditemukan';
+            const hint = document.createElement('span');
+            hint.textContent = 'Coba kata kunci atau kategori yang berbeda.';
+            empty.append(title, hint);
+            emptyCol.append(empty);
+            productGrid.append(emptyCol);
+        }
+        filtered.forEach(product => {
+            const col = document.createElement('div');
+            col.className = 'col-sm-6 col-lg-4';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'pos-product w-100 text-start';
+            button.dataset.id = product.id;
+            button.dataset.name = product.name;
+            button.dataset.price = product.price;
+            button.dataset.stock = product.stock;
+            button.disabled = Number(product.stock) < 1;
+            const top = document.createElement('span');
+            top.className = 'pos-product-top';
+            const icon = document.createElement('span');
+            icon.className = 'pos-product-icon';
+            const iconGlyph = document.createElement('i');
+            iconGlyph.className = 'bi bi-box-seam';
+            icon.append(iconGlyph);
+            const badge = document.createElement('span');
+            badge.className = 'stock-badge ' + (product.stock < 1 ? 'stock-empty' : product.stock <= product.minimum_stock ? 'stock-low' : 'stock-ready');
+            badge.textContent = product.stock < 1 ? 'Habis' : product.stock <= product.minimum_stock ? 'Stok menipis' : 'Tersedia';
+            top.append(icon, badge);
+            const name = document.createElement('strong');
+            name.textContent = product.name;
+            const detail = document.createElement('small');
+            detail.textContent = product.sku + ' · ' + product.stock + ' ' + product.unit;
+            const price = document.createElement('b');
+            price.textContent = fmt(Number(product.price));
+            button.append(top, name, detail, price);
+            col.append(button);
+            productGrid.append(col);
+        });
+        $('posProductCount').textContent = filtered.length + ' produk ditemukan' + (navigator.onLine ? '' : ' · katalog tersimpan');
+    };
+    const reservePendingQuantities = async products => {
+        const records = await loadOutbox();
+        const reserved = new Map();
+        records.filter(record => record.storeId === storeId && ['pending', 'needs_review'].includes(record.status))
+            .forEach(record => record.payload.items.forEach(item => {
+                const id = Number(item.product_id);
+                reserved.set(id, (reserved.get(id) || 0) + Number(item.quantity));
+            }));
+        return products.map(product => ({
+            ...product,
+            stock: Math.max(0, Number(product.stock) - (reserved.get(Number(product.id)) || 0))
+        }));
+    };
+    const refreshOfflineCatalog = async () => {
+        try {
+            const response = await fetch('{{ route('pos.offline-catalog') }}', {
+                headers: {'Accept': 'application/json'},
+                credentials: 'same-origin',
+                cache: 'no-store'
+            });
+            if (response.redirected) {
+                setOfflineStatus('Sesi POS perlu diperbarui. Hubungkan perangkat dan buka kembali POS setelah verifikasi PIN.', 'warning');
+                return;
+            }
+            if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Katalog server tidak mengembalikan data JSON.');
+            if (!response.ok) throw new Error('Katalog server tidak dapat dimuat.');
+            const data = await response.json();
+            catalogProducts = await reservePendingQuantities(data.products || []);
+            catalogCategories = data.categories || [];
+            refreshCartFromCatalog();
+            await saveCatalog({storeId, products: catalogProducts, categories: catalogCategories, generatedAt: data.generated_at});
+            const selected = $('categoryFilter').value;
+            $('categoryFilter').replaceChildren(new Option('Semua kategori', ''));
+            catalogCategories.forEach(category => $('categoryFilter').add(new Option(category.name, category.id)));
+            $('categoryFilter').value = selected;
+            renderCatalog();
+            setOfflineStatus('Online · katalog offline diperbarui ' + new Date(data.generated_at).toLocaleString('id-ID'), 'success');
+        } catch (error) {
+            try {
+                const cached = await loadCatalog();
+                if (!cached || Number(cached.storeId) !== storeId) throw error;
+                catalogProducts = cached.products || [];
+                catalogCategories = cached.categories || [];
+                refreshCartFromCatalog();
+                const selected = $('categoryFilter').value;
+                $('categoryFilter').replaceChildren(new Option('Semua kategori', ''));
+                catalogCategories.forEach(category => $('categoryFilter').add(new Option(category.name, category.id)));
+                $('categoryFilter').value = selected;
+                renderCatalog();
+                setOfflineStatus('Mode offline · memakai katalog tersimpan (' + new Date(cached.generatedAt).toLocaleString('id-ID') + '). Stok akan divalidasi server saat sinkronisasi.', 'warning');
+            } catch (cacheError) {
+                setOfflineStatus('Katalog offline belum tersedia. Buka POS saat online terlebih dahulu.', 'warning');
+            }
+        }
+    };
+    const syncPendingSales = async () => {
+        if (!navigator.onLine) return;
+        try {
+            const records = (await loadOutbox()).filter(record => record.storeId === storeId && record.status === 'pending');
+            if (!records.length) return;
+            let synced = 0;
+            for (const record of records) {
+                try {
+                    const response = await fetch('{{ route('sales.store') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify(record.payload)
+                    });
+                    if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+                        setOfflineStatus('Sesi POS perlu diperbarui sebelum transaksi offline dapat disinkronkan.', 'warning');
+                        return;
+                    }
+                    const payload = await response.json().catch(() => ({}));
+                    if (response.ok) {
+                        await saveOutbox({...record, status: 'synced', invoiceNumber: payload.sale?.invoice_number, receiptUrl: payload.sale?.receipt_url, syncedAt: new Date().toISOString()});
+                        synced++;
+                    } else if (response.status === 422) {
+                        await saveOutbox({...record, status: 'needs_review', error: Object.values(payload.errors || {}).flat().join(' ') || payload.message || 'Stok atau data transaksi perlu diperiksa.'});
+                    } else if ([401, 403, 419].includes(response.status)) {
+                        setOfflineStatus('Ada transaksi offline menunggu. Sesi perlu diperbarui sebelum sinkronisasi.', 'warning');
+                        return;
+                    } else {
+                        return;
+                    }
+                } catch (error) { return; }
+            }
+            if (synced) {
+                await refreshOfflineCatalog();
+                setOfflineStatus(synced + ' transaksi offline berhasil disinkronkan. Periksa riwayat transaksi untuk struk.', 'success');
+            }
+            const unresolved = (await loadOutbox()).filter(record => record.storeId === storeId && record.status === 'needs_review');
+            if (unresolved.length) setOfflineStatus(unresolved.length + ' transaksi offline perlu pemeriksaan stok/data sebelum dicatat.', 'warning');
+        } catch (error) {
+            setOfflineStatus('Penyimpanan offline belum siap pada perangkat ini.', 'warning');
+        }
+    };
+    const queueOfflineSale = async payload => {
+        const db = await offlineDb;
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(['catalog', 'outbox'], 'readwrite');
+            const catalogStore = tx.objectStore('catalog');
+            const outboxStore = tx.objectStore('outbox');
+            outboxStore.put({id: payload.client_request_id, storeId, payload, status: 'pending', createdAt: new Date().toISOString()});
+            const request = catalogStore.get(storeId);
+            let queueError = null;
+            request.onsuccess = () => {
+                const cached = request.result;
+                if (!cached) {
+                    queueError = new Error('Katalog offline belum tersimpan. Hubungkan perangkat ke internet sebelum menggunakan checkout offline.');
+                    tx.abort();
+                    return;
+                }
+                const quantities = new Map(payload.items.map(item => [Number(item.product_id), Number(item.quantity)]));
+                for (const [productId, quantity] of quantities) {
+                    const product = cached.products.find(item => Number(item.id) === productId);
+                    if (!product || Number(product.stock) < quantity) {
+                        queueError = new Error('Stok lokal tidak mencukupi untuk salah satu produk. Perbarui katalog saat online.');
+                        tx.abort();
+                        return;
+                    }
+                }
+                cached.products = cached.products.map(product => ({
+                    ...product,
+                    stock: Math.max(0, Number(product.stock) - (quantities.get(Number(product.id)) || 0))
+                }));
+                catalogStore.put(cached);
+                catalogProducts = cached.products;
+            };
+            request.onerror = () => reject(request.error);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(queueError || tx.error);
+            tx.onabort = () => reject(queueError || tx.error || new Error('Penyimpanan offline dibatalkan'));
+        });
+        renderCatalog();
+    };
     const itemsEl = $('cartItems');
     const discountEl = $('discountInput');
     const paidEl = $('paidAmount');
@@ -267,20 +540,28 @@
         render();
     }
 
-    document.querySelectorAll('.pos-product:not(:disabled)').forEach(button => {
-        button.addEventListener('click', () => {
-            const id = Number(button.dataset.id);
-            const item = cart.get(id) || {
-                id,
-                name: button.dataset.name,
-                price: Number(button.dataset.price),
-                stock: Number(button.dataset.stock),
-                qty: 0
-            };
-            if (item.qty < item.stock) item.qty++;
-            cart.set(id, item);
-            render();
-        });
+    productGrid?.addEventListener('click', event => {
+        const button = event.target.closest('.pos-product:not(:disabled)');
+        if (!button || !productGrid.contains(button)) return;
+        const id = Number(button.dataset.id);
+        const item = cart.get(id) || {
+            id,
+            name: button.dataset.name,
+            price: Number(button.dataset.price),
+            stock: Number(button.dataset.stock),
+            qty: 0
+        };
+        if (item.qty < item.stock) item.qty++;
+        cart.set(id, item);
+        render();
+    });
+    $('productSearch').addEventListener('input', renderCatalog);
+    $('categoryFilter').addEventListener('change', renderCatalog);
+    $('productSearchForm').addEventListener('submit', event => {
+        if (Array.isArray(catalogProducts)) {
+            event.preventDefault();
+            renderCatalog();
+        }
     });
 
     $('clearCartButton').addEventListener('click', () => {
@@ -325,6 +606,7 @@
         if (!cart.size) return;
 
         checkoutButton.disabled = true;
+        let checkoutPayload = null;
         checkoutButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Menyimpan transaksi...';
         $('posMessage').textContent = '';
 
@@ -336,17 +618,22 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({
-                    customer_name: $('customerName').value,
-                    customer_phone: $('customerPhone').value,
-                    payment_method: $('paymentMethod').value,
-                    paid_amount: received,
-                    discount,
-                    items: Array.from(cart.values()).map(item => ({
-                        product_id: item.id,
-                        quantity: item.qty
-                    }))
-                })
+                body: JSON.stringify((() => {
+                    const payload = {
+                        customer_name: $('customerName').value,
+                        customer_phone: $('customerPhone').value,
+                        payment_method: $('paymentMethod').value,
+                        paid_amount: received,
+                        discount,
+                        items: Array.from(cart.values()).map(item => ({
+                            product_id: item.id,
+                            quantity: item.qty
+                        }))
+                    };
+                    payload.client_request_id = requestIdFor(payload);
+                    checkoutPayload = payload;
+                    return payload;
+                })())
             });
 
             const payload = await response.json();
@@ -366,6 +653,7 @@
             $('posMessage').replaceChildren(success, receipt);
 
             cart.clear();
+            clearPendingRequest();
             discountEl.value = 0;
             paidEl.value = '';
             $('customerName').value = '';
@@ -373,8 +661,28 @@
             $('paymentMethod').value = 'Tunai';
             render();
             closeMobileCart();
+            refreshOfflineCatalog();
         } catch (error) {
-            $('posMessage').textContent = error.message;
+            if (checkoutPayload && (!navigator.onLine || error instanceof TypeError)) {
+                try {
+                    await queueOfflineSale(checkoutPayload);
+                    cart.clear();
+                    clearPendingRequest();
+                    discountEl.value = 0;
+                    paidEl.value = '';
+                    $('customerName').value = '';
+                    $('customerPhone').value = '';
+                    $('paymentMethod').value = 'Tunai';
+                    render();
+                    closeMobileCart();
+                    $('posMessage').textContent = 'Transaksi disimpan sementara di perangkat dan menunggu koneksi untuk sinkronisasi.';
+                    setOfflineStatus('Ada transaksi offline yang menunggu sinkronisasi. Transaksi belum masuk ke laporan sampai server mengonfirmasi.', 'warning');
+                } catch (storageError) {
+                    $('posMessage').textContent = 'Koneksi terputus dan penyimpanan offline gagal. Jangan tutup halaman; coba lagi setelah koneksi kembali.';
+                }
+            } else {
+                $('posMessage').textContent = error.message;
+            }
         } finally {
             checkoutButton.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Simpan transaksi';
             checkoutButton.disabled = cart.size === 0;
@@ -398,6 +706,15 @@
 
     restoreCart();
     render();
+    refreshOfflineCatalog().then(syncPendingSales);
+    window.addEventListener('online', () => {
+        setOfflineStatus('Koneksi kembali. Menyinkronkan transaksi tertunda…', 'info');
+        refreshOfflineCatalog().then(syncPendingSales);
+    });
+    window.addEventListener('offline', () => {
+        setOfflineStatus('Mode offline aktif. Transaksi baru akan disimpan sementara di perangkat.', 'warning');
+        refreshOfflineCatalog();
+    });
     $('productSearch').focus();
 })();
 </script>

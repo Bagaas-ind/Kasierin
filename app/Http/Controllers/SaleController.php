@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Database\QueryException;
 
 class SaleController extends Controller
 {
@@ -89,16 +90,44 @@ class SaleController extends Controller
             'customer_phone' => ['nullable','string','max:30'],
             'payment_method' => ['required', Rule::in(['Tunai','QRIS','Transfer','Debit'])],
             'paid_amount' => ['required','integer','min:0','max:999999999999'],
+            'client_request_id' => ['nullable', 'uuid'],
             'discount' => ['nullable','integer','min:0','max:999999999999'],
             'items' => ['required','array','min:1','max:100'],
             'items.*.product_id' => ['required','integer','distinct', Rule::exists('products', 'id')->where('store_id', $request->user()->store_id)],
             'items.*.quantity' => ['required','integer','min:1','max:100000'],
         ]);
 
-        $sale = DB::transaction(function () use ($data) {
+        $storeId = (int) $request->user()->store_id;
+        abort_unless($storeId > 0, 403, 'Akun belum terhubung ke toko.');
+
+        if (! empty($data['client_request_id'])) {
+            $existing = Sale::where('store_id', $storeId)
+                ->where('client_request_id', $data['client_request_id'])
+                ->with('items')->first();
+
+            if ($existing) {
+                abort_if((int) $existing->cashier_id !== (int) $request->user()->id, 409, 'ID transaksi ini sudah digunakan oleh kasir lain.');
+                return $this->saleResponse($existing, false);
+            }
+        }
+
+        try {
+            $sale = DB::transaction(function () use ($data, $storeId) {
+            if (! empty($data['client_request_id'])) {
+                $existing = Sale::where('store_id', $storeId)
+                    ->where('client_request_id', $data['client_request_id'])
+                    ->lockForUpdate()->with('items')->first();
+
+                if ($existing) {
+                    abort_if((int) $existing->cashier_id !== (int) request()->user()->id, 409, 'ID transaksi ini sudah digunakan oleh kasir lain.');
+                    return $existing;
+                }
+            }
             $lines = [];
             $subtotal = 0;
-            foreach ($data['items'] as $item) {
+            $items = $data['items'];
+            usort($items, fn (array $left, array $right) => $left['product_id'] <=> $right['product_id']);
+            foreach ($items as $item) {
                 $product = Product::whereKey($item['product_id'])->lockForUpdate()->firstOrFail();
                 if (!$product->is_active) {
                     throw ValidationException::withMessages(['items' => "Produk {$product->name} sudah tidak aktif."]);
@@ -122,6 +151,8 @@ class SaleController extends Controller
 
             $now = now();
             $sale = Sale::create([
+                'store_id' => $storeId,
+                'client_request_id' => $data['client_request_id'] ?? null,
                 'invoice_number' => 'KSR-'.$now->format('ymdHis').'-'.strtoupper(bin2hex(random_bytes(3))),
                 'cashier_id' => request()->user()->id,
                 'customer_name' => ($data['customer_name'] ?? null) ?: 'Pelanggan umum',
@@ -157,10 +188,32 @@ class SaleController extends Controller
                 ]);
             }
             return $sale->load('items');
-        });
+            });
+        } catch (QueryException $exception) {
+            // A concurrent retry may win the unique (store_id, client_request_id) race.
+            if (empty($data['client_request_id'])) {
+                throw $exception;
+            }
 
+            $sale = Sale::where('store_id', $storeId)
+                ->where('client_request_id', $data['client_request_id'])
+                ->with('items')->first();
+
+            if (! $sale) {
+                throw $exception;
+            }
+            abort_if((int) $sale->cashier_id !== (int) $request->user()->id, 409, 'ID transaksi ini sudah digunakan oleh kasir lain.');
+
+            return $this->saleResponse($sale, false);
+        }
+
+        return $this->saleResponse($sale, true);
+    }
+
+    private function saleResponse(Sale $sale, bool $created): JsonResponse
+    {
         return response()->json([
-            'message' => 'Transaksi berhasil disimpan.',
+            'message' => $created ? 'Transaksi berhasil disimpan.' : 'Transaksi ini sudah pernah diterima.',
             'sale' => [
                 'id'=>$sale->id,'invoice_number'=>$sale->invoice_number,'receipt_url'=>route('sales.receipt',$sale),
                 'customer_name'=>$sale->customer_name,'subtotal'=>(int)$sale->subtotal,
@@ -169,6 +222,6 @@ class SaleController extends Controller
                 'change_amount'=>(int)$sale->change_amount,'sold_at'=>$sale->sold_at->format('d/m/Y H:i'),
                 'items'=>$sale->items,
             ],
-        ], 201);
+        ], $created ? 201 : 200);
     }
 }

@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pos-pin/lock', [PosPinController::class, 'lock'])->name('pos-pin.lock');
     Route::middleware('pos.pin')->group(function () {
         Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+        Route::get('/pos/offline-catalog', [PosController::class, 'offlineCatalog'])->name('pos.offline-catalog');
         Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
     });
     Route::get('/modul/{module}', [StoreModuleController::class, 'show'])->name('modules.show');

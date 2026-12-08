@@ -25,6 +25,9 @@ class EnsurePosPinVerified
             return redirect()->route('pos-pin.unlock');
         }
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('X-Kasierin-Offline-Until', (string) ($verifiedAt + (8 * 60 * 60)));
+
+        return $response;
     }
 }
