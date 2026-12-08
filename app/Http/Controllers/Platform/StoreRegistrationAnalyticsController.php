@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Platform;
+namespace App\Http\Controllers\Platform;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Store;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Models\Store;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class StoreRegistrationAnalyticsController extends Controller
 {
