@@ -39,7 +39,7 @@ class PlatformStoreRegistrationAnalyticsTest extends TestCase
             'is_active' => true,
         ]);
 
-        Store::create(['name' => 'Toko Utama', 'slug' => 'toko-utama-legacy']);
+        // The legacy store is created by the application's existing database setup.
 
         $this->actingAs($platformOwner)
             ->get(route('platform.store-registrations'))
