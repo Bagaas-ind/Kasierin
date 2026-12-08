@@ -164,6 +164,28 @@
 (() => {
     const cart = new Map();
     const storageKey = 'kasierin-pos-cart-v1-{{ auth()->user()->store_id }}';
+    const requestStorageKey = storageKey + '-pending-request';
+    let pendingRequest = null;
+    try { pendingRequest = JSON.parse(sessionStorage.getItem(requestStorageKey) || 'null'); } catch (error) {}
+    const makeRequestId = () => {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+            const random = Math.random() * 16 | 0;
+            return (char === 'x' ? random : (random & 3 | 8)).toString(16);
+        });
+    };
+    const requestIdFor = payload => {
+        const fingerprint = JSON.stringify(payload);
+        if (!pendingRequest || pendingRequest.fingerprint !== fingerprint) {
+            pendingRequest = {fingerprint, id: makeRequestId()};
+            try { sessionStorage.setItem(requestStorageKey, JSON.stringify(pendingRequest)); } catch (error) {}
+        }
+        return pendingRequest.id;
+    };
+    const clearPendingRequest = () => {
+        pendingRequest = null;
+        try { sessionStorage.removeItem(requestStorageKey); } catch (error) {}
+    };
     const persistCart = () => {
         try { sessionStorage.setItem(storageKey, JSON.stringify(Array.from(cart.values()))); } catch (error) {}
     };
@@ -336,17 +358,21 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({
-                    customer_name: $('customerName').value,
-                    customer_phone: $('customerPhone').value,
-                    payment_method: $('paymentMethod').value,
-                    paid_amount: received,
-                    discount,
-                    items: Array.from(cart.values()).map(item => ({
-                        product_id: item.id,
-                        quantity: item.qty
-                    }))
-                })
+                body: JSON.stringify((() => {
+                    const payload = {
+                        customer_name: $('customerName').value,
+                        customer_phone: $('customerPhone').value,
+                        payment_method: $('paymentMethod').value,
+                        paid_amount: received,
+                        discount,
+                        items: Array.from(cart.values()).map(item => ({
+                            product_id: item.id,
+                            quantity: item.qty
+                        }))
+                    };
+                    payload.client_request_id = requestIdFor(payload);
+                    return payload;
+                })())
             });
 
             const payload = await response.json();
@@ -366,6 +392,7 @@
             $('posMessage').replaceChildren(success, receipt);
 
             cart.clear();
+            clearPendingRequest();
             discountEl.value = 0;
             paidEl.value = '';
             $('customerName').value = '';
