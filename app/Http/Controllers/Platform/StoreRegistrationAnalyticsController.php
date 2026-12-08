@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Platform;
+namespace App\Http\Controllers\Platform;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Store;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Models\Store;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class StoreRegistrationAnalyticsController extends Controller
 {
@@ -19,8 +19,7 @@ class StoreRegistrationAnalyticsController extends Controller
             404
         );
 
-        // Build a fresh query for each metric/list. Reusing cloned Eloquent
-        // builders can retain query state after aggregate operations.
+        // Use fresh builders so aggregate and pagination queries stay independent.
         $registeredStores = fn () => Store::query()
             ->where('slug', '!=', 'toko-utama-legacy')
             ->whereHas('users', fn ($query) => $query
