@@ -108,6 +108,13 @@ Berikut beberapa tampilan Kasierin, mulai dari halaman publik hingga antarmuka k
 - Pengelolaan anggota tim oleh Owner.
 - Data operasional dipisahkan berdasarkan toko (multi-tenant).
 
+### Founder Control Center
+- Akses Founder terpisah dari akun Owner/Admin/Kasir dan tidak membuat akun toko tambahan.
+- Ringkasan jumlah toko terdaftar, pendaftaran hari ini/bulan ini, serta akun pengguna.
+- Ringkasan transaksi selesai dan omzet lintas toko, dengan transaksi refund dikecualikan.
+- Statistik status toko, inventori, tren pendaftaran, tren omzet, dan daftar aktivitas terbaru.
+- Dashboard hanya dapat dibuka melalui sesi Founder yang diautentikasi.
+
 ### Laporan
 - Ringkasan laporan operasional/penjualan.
 - Ekspor laporan ke Excel untuk role yang diizinkan.
@@ -272,14 +279,15 @@ Setelah menjalankan php artisan migrate --seed, gunakan akun berikut untuk pengu
 
 **Penting:** Akun tersebut hanya untuk pengembangan lokal. Segera ganti password sebelum aplikasi digunakan di lingkungan publik atau produksi. Jangan memakai kredensial demo untuk toko sungguhan.
 
-Pendaftaran toko baru dapat diaktifkan atau dinonaktifkan melalui konfigurasi. Email platform owner juga dapat ditetapkan agar hanya akun tersebut yang dapat membuka statistik pendaftaran toko:
+Pendaftaran toko baru dapat diaktifkan atau dinonaktifkan melalui konfigurasi `KASIERIN_REGISTRATION_ENABLED`. Akses Founder menggunakan kredensial khusus dari environment server, terpisah dari tabel akun pengguna toko:
 
 ~~~env
 KASIERIN_REGISTRATION_ENABLED=true
-KASIERIN_SUPERADMIN_EMAIL=owner-platform@example.com
+KASIERIN_FOUNDER_EMAIL=alamat-founder@example.com
+KASIERIN_FOUNDER_PASSWORD=gunakan-password-kuat-dan-unik
 ~~~
 
-Setelah deploy, masuk menggunakan akun dengan email yang sama lalu buka `/platform/store-registrations` untuk melihat total toko terdaftar, pendaftar hari ini/bulan ini, serta daftar toko dan pemiliknya. Halaman ini tidak ditampilkan kepada akun toko biasa. Toko legacy yang dibuat saat migrasi tenant dikecualikan dari angka registrasi.
+Isi kedua variabel Founder langsung pada pengaturan environment hosting. Jangan masukkan kredensial asli ke repository, README, issue, atau chat. Setelah deployment dan konfigurasi environment, buka `/platform/login` lalu masuk menggunakan kredensial tersebut. Dashboard tersedia di `/platform/store-registrations` dan `/platform` akan mengarah ke dashboard setelah login. Sesi Founder terpisah dari sesi akun toko biasa; pengguna Owner/Admin/Kasir tidak otomatis memperoleh akses. Toko legacy hasil migrasi dikecualikan dari angka registrasi.
 
 ## Menjalankan dan Menguji
 
@@ -305,11 +313,7 @@ Jalankan seluruh pengujian:
 php artisan test
 ~~~
 
-Pengujian yang sudah tersedia mencakup alur PIN POS dan fitur aplikasi lainnya. Hasil pengujian terakhir yang tercatat pada proses rilis adalah:
-
-**18 tests passed — 74 assertions.**
-
-Hasil tersebut merupakan hasil pada commit/rilis saat pengujian dilakukan. Jalankan ulang perintah test pada kode terbaru untuk memverifikasi kondisi saat ini.
+Pengujian yang tersedia mencakup autentikasi, registrasi toko, isolasi tenant, role access, PIN POS, transaksi, inventori, dan akses Founder. Untuk hasil terbaru, lihat status workflow GitHub Actions pada branch `main`; jalankan kembali perintah di atas setelah melakukan perubahan lokal.
 
 ### GitHub Actions
 
@@ -379,7 +383,8 @@ Kasierin/
 │   ├── migrations/                # Struktur dan perubahan database
 │   └── seeders/                   # Data awal/demo
 ├── docs/
-│   └── ACCOUNT-ROLES.md           # Dokumentasi role dan akun lokal
+│   ├── ACCOUNT-ROLES.md           # Dokumentasi role dan akun lokal
+│   └── PORTFOLIO.md               # Studi kasus dan ringkasan proyek
 ├── public/
 │   ├── icons/                     # Ikon PWA
 │   ├── manifest.webmanifest       # Manifest PWA
@@ -471,13 +476,15 @@ Dokumentasi resmi: [Laravel Deployment](https://laravel.com/docs/13.x/deployment
 
 ## Checklist Status Proyek
 
-Checklist ini merangkum kondisi fitur pada rilis **v1.0.0**. Tanda centang menunjukkan fitur yang sudah tersedia pada rilis, bukan klaim bahwa seluruh kemungkinan pengujian produksi telah dilakukan.
+Checklist ini merangkum fitur yang tersedia pada branch `main` saat dokumentasi diperbarui. Tanda centang menunjukkan fitur yang sudah diimplementasikan, bukan klaim bahwa seluruh kemungkinan pengujian produksi telah dilakukan.
 
 ### Fitur aplikasi
 
 - [x] Autentikasi pengguna.
 - [x] Registrasi toko dengan konfigurasi aktivasi.
 - [x] Role Owner, Admin, dan Kasir.
+- [x] Founder Control Center dengan autentikasi terpisah.
+- [x] Analitik lintas toko untuk pertumbuhan, transaksi, omzet, dan inventori.
 - [x] Pemisahan data berdasarkan toko (multi-tenant).
 - [x] Dashboard.
 - [x] Modul POS dan checkout.
@@ -501,7 +508,8 @@ Checklist ini merangkum kondisi fitur pada rilis **v1.0.0**. Tanda centang menun
 - [x] Workflow CI GitHub Actions.
 - [x] Build asset frontend menggunakan Vite.
 - [x] Demo online tersedia.
-- [x] Rilis stabil v1.0.0 tersedia.
+- [x] Rilis stabil awal v1.0.0 tersedia (rilis awal; branch `main` memiliki pengembangan setelah tag tersebut).
+- [x] Studi kasus portofolio tersedia di `docs/PORTFOLIO.md`.
 - [x] Lisensi MIT tersedia.
 
 ### Batasan yang diketahui
