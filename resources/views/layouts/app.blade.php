@@ -20,6 +20,51 @@ html[data-theme="dark"] .alert{filter:brightness(.85)}
 html[data-theme="dark"] .theme-switch{background:#223249;color:#d9e5f7;border-color:#3a4c65}
 .side-link{border:1px solid transparent;transition:background .18s,color .18s}
 .side-link.active{border-color:#e0eaff}
+</style><style>
+/* Shared workspace refinement for POS, catalog, inventory and management modules */
+:root{--blue:#356ed8;--line:#e5ebf3}
+.sidebar{z-index:20;box-shadow:8px 0 28px rgba(27,47,82,.035);background:linear-gradient(180deg,#fff,#fbfcff)}
+.brand{font-size:24px;letter-spacing:-1.2px}
+.side-link{min-height:44px;border:1px solid transparent;transition:background .18s,border-color .18s,color .18s}
+.side-link.active{border-color:#dfe9fb;font-weight:700}
+.main{max-width:1600px;padding-top:30px;padding-bottom:40px}
+.topline{position:sticky;top:0;z-index:10;padding:12px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px)}
+h1{letter-spacing:-1px}
+.card{border-radius:15px;box-shadow:0 5px 22px rgba(27,47,82,.035);overflow:hidden}
+.btn{border-radius:9px;font-weight:600}
+.btn-primary{background:#356ed8;border-color:#356ed8}
+.btn-primary:hover{background:#285bb8;border-color:#285bb8}
+.form-control,.form-select{min-height:42px}
+.form-control:focus,.form-select:focus{border-color:#7da2ed;box-shadow:0 0 0 .2rem rgba(71,120,232,.13)}
+.table-responsive{border-radius:10px;overscroll-behavior-x:contain}
+.table>:not(caption)>*>*{vertical-align:middle}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(71,120,232,.3);outline-offset:2px}
+@media(max-width:800px){
+ .sidebar{position:sticky;top:0;width:100%;padding:10px 12px;box-shadow:0 5px 18px rgba(27,47,82,.05)}
+ .brand{margin:0 6px 9px;font-size:21px}
+ .sidebar nav{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:3px;scrollbar-width:thin}
+ .side-link{flex:0 0 auto;margin:0;padding:9px 11px;font-size:12px}
+ .sidebar>.mt-4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px!important;padding:0 6px!important}
+ .sidebar>.mt-4 .user-chip{min-width:0}
+ .sidebar>.mt-4 form{margin:0!important;width:auto!important}
+ .sidebar>.mt-4 form button{width:auto!important}
+ .sidebar>p{display:none}
+ .main{padding:15px 13px 28px}
+ .topline{margin-bottom:18px;font-size:11px}
+ .page-head{gap:10px}
+ .page-head h1{font-size:22px}
+ .card{border-radius:12px}
+}
+@media(max-width:420px){
+ .user-meta strong{max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .topline{gap:8px}
+ .main{padding-left:11px;padding-right:11px}
+}
+html[data-theme="dark"] .sidebar{background:#172335;box-shadow:8px 0 28px rgba(0,0,0,.12)}
+html[data-theme="dark"] .card{box-shadow:0 7px 25px rgba(0,0,0,.12)}
+html[data-theme="dark"] .side-link.active{border-color:#304b73}
+html[data-theme="dark"] .topline{background:rgba(17,27,41,.9)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>@stack('styles')</head><body><aside class="sidebar"><a class="brand" href="{{ route('dashboard') }}">kasierin.<span>STORE MANAGEMENT</span></a><nav><a class="side-link" href="{{ route('dashboard') }}"><i class="bi bi-grid"></i> Ringkasan</a><a class="side-link" href="{{ route('pos.index') }}"><i class="bi bi-calculator"></i> Kasir / POS</a>@if(auth()->user()->hasRole(['owner','admin']))<a class="side-link" href="{{ route('products.index') }}"><i class="bi bi-box"></i> Produk</a><a class="side-link" href="{{ route('purchases.index') }}"><i class="bi bi-truck"></i> Pembelian</a>@endif<a class="side-link" href="{{ route('modules.show','transactions') }}"><i class="bi bi-receipt"></i> Transaksi</a><a class="side-link" href="{{ route('modules.show','inventory') }}"><i class="bi bi-boxes"></i> Inventori</a><a class="side-link" href="{{ route('modules.show','reports') }}"><i class="bi bi-graph-up"></i> Laporan</a><a class="side-link" href="{{ route('modules.show','settings') }}"><i class="bi bi-gear"></i> Pengaturan</a></nav><div class="mt-4 px-2"><div class="user-chip"><span class="user-avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span><span class="user-meta"><strong>{{ auth()->user()->name }}</strong><small>{{ \App\Models\User::ROLES[auth()->user()->role] ?? 'Pengguna' }}</small></span></div><form method="POST" action="{{ route('logout') }}" class="mt-3">@csrf<button class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-box-arrow-right me-1"></i> Keluar</button></form></div><p class="small text-secondary mt-4 px-2">Kelola Toko, Lebih Mudah.</p></aside><main class="main"><div class="topline"><span>Workspace / @yield('title','Ringkasan')</span><span class="d-flex align-items-center gap-2">{{ now()->format('d/m/Y') }} <button class="theme-switch" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema"><i class="bi bi-moon"></i></button><button class="theme-switch" id="installApp" type="button" hidden aria-label="Install Kasierin" title="Install Kasierin"><i class="bi bi-download"></i></button></span></div>@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif@if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif@if($errors->any())<div class="alert alert-danger"><strong>Periksa input:</strong><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif@yield('content')</main>@stack('scripts')<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script><script>const themeKey="kasierin-theme";const setTheme=(mode)=>{document.documentElement.dataset.theme=mode;const icon=document.querySelector("#themeToggle i");if(icon)icon.className=mode==="dark"?"bi bi-sun":"bi bi-moon"};setTheme(localStorage.getItem(themeKey)||"light");document.getElementById("themeToggle")?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem(themeKey,next);setTheme(next)});</script><script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
