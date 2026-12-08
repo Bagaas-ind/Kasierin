@@ -25,6 +25,8 @@ class OfflinePosCatalogTest extends TestCase
             'is_active' => true,
         ]);
 
+        $owner->forceFill(['pos_pin' => bcrypt('123456')])->save();
+
         Product::create(['store_id' => $storeA->id, 'sku' => 'A-001', 'name' => 'Produk A', 'unit' => 'pcs', 'selling_price' => 5000, 'stock' => 4, 'minimum_stock' => 1, 'is_active' => true]);
         Product::create(['store_id' => $storeA->id, 'sku' => 'A-002', 'name' => 'Nonaktif', 'unit' => 'pcs', 'selling_price' => 6000, 'stock' => 4, 'minimum_stock' => 1, 'is_active' => false]);
         Product::create(['store_id' => $storeB->id, 'sku' => 'B-001', 'name' => 'Produk B Rahasia', 'unit' => 'pcs', 'selling_price' => 7000, 'stock' => 4, 'minimum_stock' => 1, 'is_active' => true]);
