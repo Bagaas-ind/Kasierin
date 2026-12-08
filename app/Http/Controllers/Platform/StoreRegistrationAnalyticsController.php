@@ -19,10 +19,12 @@ class StoreRegistrationAnalyticsController extends Controller
             404
         );
 
-        // Use fresh builders so aggregate and pagination queries stay independent.
+        // Platform analytics must see all tenants, bypassing the authenticated
+        // platform owner's normal tenant scope only for these guarded queries.
         $registeredStores = fn () => Store::query()
             ->where('slug', '!=', 'toko-utama-legacy')
             ->whereHas('users', fn ($query) => $query
+                ->withoutGlobalScope('store')
                 ->where('role', 'owner')
                 ->where('email', '!=', $superAdminEmail));
 
@@ -36,6 +38,7 @@ class StoreRegistrationAnalyticsController extends Controller
 
         $stores = $registeredStores()
             ->with(['users' => fn ($query) => $query
+                ->withoutGlobalScope('store')
                 ->where('role', 'owner')
                 ->select('id', 'store_id', 'name', 'email')])
             ->latest()
