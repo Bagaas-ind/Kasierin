@@ -4,7 +4,9 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\RegisteredStoreController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Platform\FounderSessionController;
 use App\Http\Controllers\Platform\StoreRegistrationAnalyticsController;
+use App\Http\Middleware\EnsureFounderSession;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PosPinController;
 use App\Http\Controllers\ProductController;
@@ -15,6 +17,13 @@ use App\Http\Controllers\StoreUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
+
+Route::get('/platform/login', [FounderSessionController::class, 'create'])->name('platform.login');
+Route::post('/platform/login', [FounderSessionController::class, 'store'])->middleware('throttle:5,1')->name('platform.login.store');
+Route::middleware(EnsureFounderSession::class)->prefix('platform')->name('platform.')->group(function () {
+    Route::get('/store-registrations', StoreRegistrationAnalyticsController::class)->name('store-registrations');
+    Route::post('/logout', [FounderSessionController::class, 'destroy'])->name('logout');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -32,7 +41,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-    Route::get('/platform/store-registrations', StoreRegistrationAnalyticsController::class)->name('platform.store-registrations');
     Route::middleware('role:owner')->group(function () {
         Route::post('/team', [StoreUserController::class, 'store'])->middleware('throttle:10,1')->name('team.store');
         Route::patch('/team/{user}', [StoreUserController::class, 'update'])->name('team.update');
