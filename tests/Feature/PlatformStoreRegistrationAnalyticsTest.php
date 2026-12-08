@@ -33,6 +33,10 @@ class PlatformStoreRegistrationAnalyticsTest extends TestCase
             'is_active' => true,
         ]);
 
+        // The application seeds a legacy store during database setup.
+        // Compare before and after login so the Founder must not create another store.
+        $storeCountBeforeLogin = Store::count();
+
         $this->post(route('platform.login.store'), [
             'email' => 'founder@example.test',
             'password' => 'founder-secret-for-tests',
@@ -44,7 +48,7 @@ class PlatformStoreRegistrationAnalyticsTest extends TestCase
             ->assertSee('Toko Saudara')
             ->assertSee('saudara@example.test');
 
-        $this->assertDatabaseCount('stores', 1);
+        $this->assertDatabaseCount('stores', $storeCountBeforeLogin);
         $this->assertDatabaseMissing('users', ['email' => 'founder@example.test']);
     }
 
