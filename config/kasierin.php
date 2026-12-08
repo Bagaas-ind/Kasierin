@@ -2,5 +2,6 @@
 
 return [
     'registration_enabled' => (bool) env('KASIERIN_REGISTRATION_ENABLED', true),
-    'superadmin_email' => env('KASIERIN_SUPERADMIN_EMAIL'),
+    'founder_email' => env('KASIERIN_FOUNDER_EMAIL'),
+    'founder_password' => env('KASIERIN_FOUNDER_PASSWORD'),
 ];
