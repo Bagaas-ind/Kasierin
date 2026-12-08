@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10294b">
+    <meta name="google-site-verification" content="JrtW240SXo7PLKj5eX8PqOr2iT8aXCX7Arhzs2LDx4E">
     <title>Kasierin — Aplikasi Kasir (POS) Online untuk UMKM Indonesia</title>
     <meta name="description" content="Kasierin adalah aplikasi kasir (POS) berbasis web untuk UMKM Indonesia. Kelola penjualan, produk, stok, pembelian, dan laporan usaha dalam satu aplikasi.">
     <meta name="keywords" content="Kasierin, aplikasi kasir, aplikasi kasir online, aplikasi POS, POS UMKM, software kasir Indonesia, manajemen stok, aplikasi toko">
