@@ -50,6 +50,34 @@ Kasierin adalah aplikasi **Point of Sale (POS) berbasis web** untuk membantu pem
 - [Lisensi](#lisensi)
 - [Kebijakan Keamanan](#kebijakan-keamanan)
 
+## Tampilan Aplikasi
+
+Berikut beberapa tampilan Kasierin dari halaman publik hingga alur kasir.
+
+<p align="center">
+  <img src="docs/screenshots/01-landing-page.webp" alt="Landing page Kasierin" width="100%">
+  <br>
+  <em>Landing page — informasi aplikasi kasir Kasierin.</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/02-login.webp" alt="Halaman login Kasierin" width="100%">
+  <br>
+  <em>Login — autentikasi pengguna dan akses pendaftaran Owner.</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/03-dashboard.webp" alt="Dashboard Kasierin" width="100%">
+  <br>
+  <em>Dashboard — ringkasan operasional toko.</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/04-kasir-pos.webp" alt="Halaman verifikasi PIN POS Kasierin" width="100%">
+  <br>
+  <em>Kasir POS — layar verifikasi PIN sebelum membuka transaksi.</em>
+</p>
+
 ## Fitur Utama
 
 ### Dashboard
