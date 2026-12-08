@@ -69,9 +69,9 @@
       .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{padding:24px;border:1px solid #e2eaf5;border-radius:13px;background:#fff}.icon{width:39px;height:39px;display:grid;place-items:center;border-radius:10px;background:#edf3ff;color:#356ed8;font-size:18px;font-weight:800}.feature h3{margin:17px 0 8px;font-size:15px}.feature p{margin:0;color:#7a899e;font-size:12px;line-height:1.8}
       .band{padding:45px;border-radius:17px;background:linear-gradient(120deg,#10294b,#1d477c);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px}.band h2{margin:0 0 8px;font-size:24px}.band p{margin:0;color:#bfd0e7;font-size:12px;line-height:1.7}.band .button{background:#fff;color:#244f8c;box-shadow:none;white-space:nowrap}
       footer{padding:28px 0;border-top:1px solid #e4ebf4;color:#8795a8;font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-      @media(max-width:800px){.hero{padding:58px 0}.hero-grid{grid-template-columns:1fr;gap:38px}.preview{max-width:530px;width:100%;margin:auto}.features{grid-template-columns:1fr 1fr}nav{gap:14px}.hero p{font-size:14px}.band{padding:30px;align-items:flex-start;flex-direction:column}}
-      @media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}header{height:68px}nav a:not(.button){display:none}h1{font-size:39px;letter-spacing:-1.9px}.hero{padding:45px 0 55px}section.content{padding:57px 0}.features{grid-template-columns:1fr}.section-head h2{font-size:26px}.stats{gap:6px}.stat strong{font-size:14px}.band{padding:25px}}
-      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+      @@media(max-width:800px){.hero{padding:58px 0}.hero-grid{grid-template-columns:1fr;gap:38px}.preview{max-width:530px;width:100%;margin:auto}.features{grid-template-columns:1fr 1fr}nav{gap:14px}.hero p{font-size:14px}.band{padding:30px;align-items:flex-start;flex-direction:column}}
+      @@media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}header{height:68px}nav a:not(.button){display:none}h1{font-size:39px;letter-spacing:-1.9px}.hero{padding:45px 0 55px}section.content{padding:57px 0}.features{grid-template-columns:1fr}.section-head h2{font-size:26px}.stats{gap:6px}.stat strong{font-size:14px}.band{padding:25px}}
+      @@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
     </style>
 </head>
 <body>
