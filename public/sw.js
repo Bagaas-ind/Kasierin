@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method === 'POST' && url.origin === self.location.origin && ['/logout', '/login'].includes(url.pathname)) {
+  if (request.method === 'POST' && url.origin === self.location.origin && ['/logout', '/login', '/pos-pin/lock'].includes(url.pathname)) {
     event.respondWith(fetch(request).then(async response => {
       if (response.ok || response.redirected) await clearCachedPosShell();
       return response;
