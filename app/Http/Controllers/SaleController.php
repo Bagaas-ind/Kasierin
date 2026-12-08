@@ -106,6 +106,7 @@ class SaleController extends Controller
                 ->with('items')->first();
 
             if ($existing) {
+                abort_if((int) $existing->cashier_id !== (int) $request->user()->id, 409, 'ID transaksi ini sudah digunakan oleh kasir lain.');
                 return $this->saleResponse($existing, false);
             }
         }
@@ -118,6 +119,7 @@ class SaleController extends Controller
                     ->lockForUpdate()->with('items')->first();
 
                 if ($existing) {
+                    abort_if((int) $existing->cashier_id !== (int) request()->user()->id, 409, 'ID transaksi ini sudah digunakan oleh kasir lain.');
                     return $existing;
                 }
             }
@@ -198,6 +200,7 @@ class SaleController extends Controller
             if (! $sale) {
                 throw $exception;
             }
+            abort_if((int) $sale->cashier_id !== (int) $request->user()->id, 409, 'ID transaksi ini sudah digunakan oleh kasir lain.');
 
             return $this->saleResponse($sale, false);
         }
