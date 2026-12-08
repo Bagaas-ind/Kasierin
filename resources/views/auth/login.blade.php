@@ -50,6 +50,10 @@
             <h2>Masuk ke akunmu</h2>
             <p class="intro">Masuk untuk melanjutkan pengelolaan toko.</p>
             @if($errors->any())<div class="error-box mb-3" role="alert"><i class="bi bi-exclamation-circle me-1"></i>{{ $errors->first() }}</div>@endif
+            @if(config('google.client_id'))
+            <a class="submit-button text-decoration-none" style="margin-top:0;background:#fff;color:#26354b;border:1px solid #dfe5ed" href="{{ route('google.redirect') }}"><strong style="font-size:17px;color:#4285f4">G</strong> Lanjutkan dengan Google</a>
+            <div class="d-flex align-items-center gap-3 my-3" style="color:#a0aaba;font-size:10px"><span class="flex-grow-1 border-top"></span> ATAU MASUK DENGAN EMAIL <span class="flex-grow-1 border-top"></span></div>
+            @endif
             <form method="POST" action="{{ route('login.store') }}">
                 @csrf
                 <div class="field"><label for="email">Email</label><div class="input-wrap"><input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="nama@toko.com" autocomplete="username" required autofocus></div></div>
