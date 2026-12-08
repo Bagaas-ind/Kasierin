@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\RegisteredStoreController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Platform\StoreRegistrationAnalyticsController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PosPinController;
 use App\Http\Controllers\ProductController;
@@ -31,6 +32,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/platform/store-registrations', StoreRegistrationAnalyticsController::class)->name('platform.store-registrations');
     Route::middleware('role:owner')->group(function () {
         Route::post('/team', [StoreUserController::class, 'store'])->middleware('throttle:10,1')->name('team.store');
         Route::patch('/team/{user}', [StoreUserController::class, 'update'])->name('team.update');

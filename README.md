@@ -272,11 +272,14 @@ Setelah menjalankan php artisan migrate --seed, gunakan akun berikut untuk pengu
 
 **Penting:** Akun tersebut hanya untuk pengembangan lokal. Segera ganti password sebelum aplikasi digunakan di lingkungan publik atau produksi. Jangan memakai kredensial demo untuk toko sungguhan.
 
-Pendaftaran toko baru dapat diaktifkan atau dinonaktifkan melalui konfigurasi:
+Pendaftaran toko baru dapat diaktifkan atau dinonaktifkan melalui konfigurasi. Email platform owner juga dapat ditetapkan agar hanya akun tersebut yang dapat membuka statistik pendaftaran toko:
 
 ~~~env
 KASIERIN_REGISTRATION_ENABLED=true
+KASIERIN_SUPERADMIN_EMAIL=owner-platform@example.com
 ~~~
+
+Setelah deploy, masuk menggunakan akun dengan email yang sama lalu buka `/platform/store-registrations` untuk melihat total toko terdaftar, pendaftar hari ini/bulan ini, serta daftar toko dan pemiliknya. Halaman ini tidak ditampilkan kepada akun toko biasa. Toko legacy yang dibuat saat migrasi tenant dikecualikan dari angka registrasi.
 
 ## Menjalankan dan Menguji
 
