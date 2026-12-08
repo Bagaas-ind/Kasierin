@@ -27,7 +27,7 @@
                         <a href="{{ route('pos.index', request()->except('q', 'page')) }}" class="pos-clear-search" aria-label="Hapus pencarian"><i class="bi bi-x-lg"></i></a>
                     @endif
                 </div>
-                <select id="categoryFilter" name="category" class="form-select pos-category" aria-label="Filter kategori" onchange="this.form.submit()">
+                <select id="categoryFilter" name="category" class="form-select pos-category" aria-label="Filter kategori" >
                     <option value="">Semua kategori</option>
                     @foreach($categories as $category)
                         <option value="{{ $category->id }}" @selected((string)request('category') === (string)$category->id)>{{ $category->name }}</option>
@@ -461,20 +461,28 @@
         render();
     }
 
-    document.querySelectorAll('.pos-product:not(:disabled)').forEach(button => {
-        button.addEventListener('click', () => {
-            const id = Number(button.dataset.id);
-            const item = cart.get(id) || {
-                id,
-                name: button.dataset.name,
-                price: Number(button.dataset.price),
-                stock: Number(button.dataset.stock),
-                qty: 0
-            };
-            if (item.qty < item.stock) item.qty++;
-            cart.set(id, item);
-            render();
-        });
+    productGrid?.addEventListener('click', event => {
+        const button = event.target.closest('.pos-product:not(:disabled)');
+        if (!button || !productGrid.contains(button)) return;
+        const id = Number(button.dataset.id);
+        const item = cart.get(id) || {
+            id,
+            name: button.dataset.name,
+            price: Number(button.dataset.price),
+            stock: Number(button.dataset.stock),
+            qty: 0
+        };
+        if (item.qty < item.stock) item.qty++;
+        cart.set(id, item);
+        render();
+    });
+    $('productSearch').addEventListener('input', renderCatalog);
+    $('categoryFilter').addEventListener('change', renderCatalog);
+    $('productSearchForm').addEventListener('submit', event => {
+        if (Array.isArray(catalogProducts)) {
+            event.preventDefault();
+            renderCatalog();
+        }
     });
 
     $('clearCartButton').addEventListener('click', () => {
@@ -519,6 +527,7 @@
         if (!cart.size) return;
 
         checkoutButton.disabled = true;
+        let checkoutPayload = null;
         checkoutButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Menyimpan transaksi...';
         $('posMessage').textContent = '';
 
@@ -543,6 +552,7 @@
                         }))
                     };
                     payload.client_request_id = requestIdFor(payload);
+                    checkoutPayload = payload;
                     return payload;
                 })())
             });
@@ -573,7 +583,26 @@
             render();
             closeMobileCart();
         } catch (error) {
-            $('posMessage').textContent = error.message;
+            if (checkoutPayload && (!navigator.onLine || error instanceof TypeError)) {
+                try {
+                    await queueOfflineSale(checkoutPayload);
+                    cart.clear();
+                    clearPendingRequest();
+                    discountEl.value = 0;
+                    paidEl.value = '';
+                    $('customerName').value = '';
+                    $('customerPhone').value = '';
+                    $('paymentMethod').value = 'Tunai';
+                    render();
+                    closeMobileCart();
+                    $('posMessage').textContent = 'Transaksi disimpan sementara di perangkat dan menunggu koneksi untuk sinkronisasi.';
+                    setOfflineStatus('Ada transaksi offline yang menunggu sinkronisasi. Transaksi belum masuk ke laporan sampai server mengonfirmasi.', 'warning');
+                } catch (storageError) {
+                    $('posMessage').textContent = 'Koneksi terputus dan penyimpanan offline gagal. Jangan tutup halaman; coba lagi setelah koneksi kembali.';
+                }
+            } else {
+                $('posMessage').textContent = error.message;
+            }
         } finally {
             checkoutButton.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Simpan transaksi';
             checkoutButton.disabled = cart.size === 0;
@@ -597,6 +626,15 @@
 
     restoreCart();
     render();
+    refreshOfflineCatalog().then(syncPendingSales);
+    window.addEventListener('online', () => {
+        setOfflineStatus('Koneksi kembali. Menyinkronkan transaksi tertunda…', 'info');
+        refreshOfflineCatalog().then(syncPendingSales);
+    });
+    window.addEventListener('offline', () => {
+        setOfflineStatus('Mode offline aktif. Transaksi baru akan disimpan sementara di perangkat.', 'warning');
+        refreshOfflineCatalog();
+    });
     $('productSearch').focus();
 })();
 </script>
