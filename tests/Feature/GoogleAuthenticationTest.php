@@ -76,7 +76,7 @@ class GoogleAuthenticationTest extends TestCase
         ]);
         $this->fakeGoogleIdentity();
 
-        $this->withSession(['google_oauth_state' => 'valid-state'])
+        $this->withSession(['google_oauth_state' => 'valid-state', 'google_oauth_nonce' => 'test-oauth-nonce'])
             ->get('/auth/google/callback?code=oauth-code&state=valid-state')
             ->assertRedirect(route('dashboard'));
 
