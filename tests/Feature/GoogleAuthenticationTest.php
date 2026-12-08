@@ -31,6 +31,7 @@ class GoogleAuthenticationTest extends TestCase
                 'email' => 'new-owner@example.test',
                 'email_verified' => true,
                 'sub' => 'google-sub-123',
+                'nonce' => 'test-oauth-nonce',
                 'name' => 'Google Owner',
             ], $overrides), 200),
         ]);
@@ -40,7 +41,7 @@ class GoogleAuthenticationTest extends TestCase
     {
         $this->fakeGoogleIdentity();
 
-        $this->withSession(['google_oauth_state' => 'valid-state'])
+        $this->withSession(['google_oauth_state' => 'valid-state', 'google_oauth_nonce' => 'test-oauth-nonce'])
             ->get('/auth/google/callback?code=oauth-code&state=valid-state')
             ->assertRedirect(route('google.store.create'));
 
@@ -86,7 +87,7 @@ class GoogleAuthenticationTest extends TestCase
 
     public function test_google_callback_rejects_invalid_state_and_unverified_email(): void
     {
-        $this->withSession(['google_oauth_state' => 'expected-state'])
+        $this->withSession(['google_oauth_state' => 'expected-state', 'google_oauth_nonce' => 'test-oauth-nonce'])
             ->get('/auth/google/callback?code=oauth-code&state=wrong-state')
             ->assertStatus(419);
 
