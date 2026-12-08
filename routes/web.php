@@ -1,17 +1,19 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\GoogleAuthController;
-use App\Http\Controllers\Auth\RegisteredStoreController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\PosController;
-use App\Http\Controllers\PosPinController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\PurchaseController;
-use App\Http\Controllers\SaleController;
-use App\Http\Controllers\StoreModuleController;
-use App\Http\Controllers\StoreUserController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\Auth\\AuthenticatedSessionController;
+use App\\Http\\Controllers\\Auth\\GoogleAuthController;
+use App\\Http\\Controllers\\Auth\\RegisteredStoreController;
+use App\\Http\\Controllers\\DashboardController;
+use App\\Http\\Controllers\\PosController;
+use App\\Http\\Controllers\\PosPinController;
+use App\\Http\\Controllers\\ProductController;
+use App\\Http\\Controllers\\PurchaseController;
+use App\\Http\\Controllers\\SaleController;
+use App\\Http\\Controllers\\StoreModuleController;
+use App\\Http\\Controllers\\StoreUserController;
+use Illuminate\\Support\\Facades\\Route;
+
+Route::view('/', 'home')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -33,7 +35,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/team', [StoreUserController::class, 'store'])->middleware('throttle:10,1')->name('team.store');
         Route::patch('/team/{user}', [StoreUserController::class, 'update'])->name('team.update');
     });
-    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/pos-pin/unlock', [PosPinController::class, 'showUnlock'])->name('pos-pin.unlock');
     Route::post('/pos-pin/unlock', [PosPinController::class, 'unlock'])->middleware('throttle:10,1')->name('pos-pin.verify');
     Route::post('/pos-pin/update', [PosPinController::class, 'update'])->middleware('throttle:5,1')->name('pos-pin.update');
