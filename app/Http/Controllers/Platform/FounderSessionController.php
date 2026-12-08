@@ -13,7 +13,7 @@ class FounderSessionController extends Controller
 {
     public function create(Request $request): View|RedirectResponse
     {
-        if ($request->session()->boolean('kasierin_founder_authenticated')) {
+        if ($request->session()->get('kasierin_founder_authenticated', false)) {
             return redirect()->route('platform.store-registrations');
         }
 
