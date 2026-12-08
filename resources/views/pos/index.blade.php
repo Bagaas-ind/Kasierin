@@ -316,6 +316,19 @@
         });
         $('posProductCount').textContent = filtered.length + ' produk ditemukan' + (navigator.onLine ? '' : ' · katalog tersimpan');
     };
+    const reservePendingQuantities = async products => {
+        const records = await loadOutbox();
+        const reserved = new Map();
+        records.filter(record => record.storeId === storeId && ['pending', 'needs_review'].includes(record.status))
+            .forEach(record => record.payload.items.forEach(item => {
+                const id = Number(item.product_id);
+                reserved.set(id, (reserved.get(id) || 0) + Number(item.quantity));
+            }));
+        return products.map(product => ({
+            ...product,
+            stock: Math.max(0, Number(product.stock) - (reserved.get(Number(product.id)) || 0))
+        }));
+    };
     const refreshOfflineCatalog = async () => {
         try {
             const response = await fetch('{{ route('pos.offline-catalog') }}', {
@@ -325,7 +338,7 @@
             });
             if (!response.ok) throw new Error('Katalog server tidak dapat dimuat.');
             const data = await response.json();
-            catalogProducts = data.products || [];
+            catalogProducts = await reservePendingQuantities(data.products || []);
             catalogCategories = data.categories || [];
             refreshCartFromCatalog();
             await saveCatalog({storeId, products: catalogProducts, categories: catalogCategories, generatedAt: data.generated_at});
@@ -385,7 +398,10 @@
                     }
                 } catch (error) { return; }
             }
-            if (synced) setOfflineStatus(synced + ' transaksi offline berhasil disinkronkan. Periksa riwayat transaksi untuk struk.', 'success');
+            if (synced) {
+                await refreshOfflineCatalog();
+                setOfflineStatus(synced + ' transaksi offline berhasil disinkronkan. Periksa riwayat transaksi untuk struk.', 'success');
+            }
             const unresolved = (await loadOutbox()).filter(record => record.storeId === storeId && record.status === 'needs_review');
             if (unresolved.length) setOfflineStatus(unresolved.length + ' transaksi offline perlu pemeriksaan stok/data sebelum dicatat.', 'warning');
         } catch (error) {
