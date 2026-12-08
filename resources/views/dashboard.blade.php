@@ -20,11 +20,13 @@
 <a class="nav-item active" href="{{ route('dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Ringkasan</span></a>
 <a class="nav-item" href="{{ route('modules.show','transactions') }}"><i class="bi bi-receipt"></i><span>Transaksi</span></a>
 @if(auth()->user()->hasRole(['owner','admin']))<a class="nav-item" href="{{ route('products.index') }}"><i class="bi bi-box-seam"></i><span>Produk</span></a><a class="nav-item" href="{{ route('purchases.index') }}"><i class="bi bi-truck"></i><span>Pembelian</span></a>@endif
+@if(auth()->user()->hasRole(['owner','admin']))
 <a class="nav-item" href="{{ route('modules.show','inventory') }}"><i class="bi bi-boxes"></i><span>Inventori</span></a>
 <a class="nav-item" href="{{ route('modules.show','reports') }}"><i class="bi bi-bar-chart"></i><span>Laporan</span></a>
+@endif
 </nav>
 <div class="nav-label nav-label-spaced">PENGELOLAAN</div>
-<nav class="side-nav"><a class="nav-item" href="{{ route('modules.show','customers') }}"><i class="bi bi-people"></i><span>Pelanggan</span></a><a class="nav-item" href="{{ route('modules.show','suppliers') }}"><i class="bi bi-truck"></i><span>Supplier</span></a><a class="nav-item" href="{{ route('modules.show','settings') }}"><i class="bi bi-gear"></i><span>Pengaturan</span></a></nav>
+<nav class="side-nav">@if(auth()->user()->hasRole(['owner','admin']))<a class="nav-item" href="{{ route('modules.show','customers') }}"><i class="bi bi-people"></i><span>Pelanggan</span></a><a class="nav-item" href="{{ route('modules.show','suppliers') }}"><i class="bi bi-truck"></i><span>Supplier</span></a>@endif<a class="nav-item" href="{{ route('modules.show','settings') }}"><i class="bi bi-gear"></i><span>Pengaturan</span></a></nav>
 <div class="sidebar-bottom"><div class="help-card"><span class="help-icon"><i class="bi bi-headset"></i></span><strong>Butuh bantuan?</strong><p>Pusat bantuan Kasierin siap membantu.</p><a href="mailto:support@kasierin.id">Hubungi kami <i class="bi bi-arrow-up-right"></i></a></div>
 <div class="profile"><span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name,0,2)) }}</span><span><strong>{{ auth()->user()->name }}</strong><small>{{ \App\Models\User::ROLES[auth()->user()->role] ?? 'Pengguna' }}</small></span><form method="POST" action="{{ route('logout') }}" class="logout-form">@csrf<button class="logout-button" type="submit"><i class="bi bi-box-arrow-right"></i><span>Keluar</span></button></form></div></div>
 </aside>
