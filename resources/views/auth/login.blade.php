@@ -29,6 +29,16 @@
 @media(max-width:800px){body{padding:14px}.auth-shell{grid-template-columns:1fr;max-width:510px;min-height:0;border-radius:18px}.brand-side{padding:25px 28px 21px}.wordmark{font-size:25px}.brand-message{margin:26px 0 22px}.brand-message h1{font-size:27px;letter-spacing:-1px;margin:12px 0 7px}.brand-message p{font-size:11px;line-height:1.6}.feature-list{display:none}.brand-footer{font-size:9px}.form-side{padding:34px 28px 37px}.form-inner h2{font-size:26px}.intro{margin-bottom:22px}}
 @media(max-width:390px){body{padding:8px}.brand-side{padding:22px}.form-side{padding:29px 21px}.brand-message h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+/* Mobile and desktop auth surfaces: one calm, consistent blue system */
+body{background:linear-gradient(135deg,#eaf1fc 0%,#f3f6fb 48%,#e8effa 100%)}
+.auth-shell{border-color:#dce6f3;box-shadow:0 28px 80px rgba(16,41,75,.14)}
+.brand-side{background:linear-gradient(145deg,#10294b 0%,#173d70 58%,#24559a 100%)}
+.form-side{background:#f8faff}
+.form-inner h2{color:#172b46}
+.input-wrap input{background:#fff;border-color:#d9e3f0}
+.submit-button{background:linear-gradient(110deg,#356ed8,#477fe7)}
+@media(max-width:800px){.form-side{background:#f4f7fc;border-top:1px solid #dce6f3}.auth-shell{background:#f4f7fc}.brand-side{border-bottom:4px solid #477fe7}}
 </style>
 </head>
 <body>
