@@ -222,5 +222,4 @@ class SaleController extends Controller
             ],
         ], $created ? 201 : 200);
     }
-    }
 }
