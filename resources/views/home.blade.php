@@ -6,8 +6,10 @@
     <meta name="theme-color" content="#10294b">
     <meta name="google-site-verification" content="JrtW240SXo7PLKj5eX8PqOr2iT8aXCX7Arhzs2LDx4E">
     <title>Kasierin — Aplikasi Kasir (POS) Online untuk UMKM Indonesia</title>
-    <meta name="description" content="Kasierin adalah aplikasi kasir (POS) berbasis web untuk UMKM Indonesia. Kelola penjualan, produk, stok, pembelian, dan laporan usaha dalam satu aplikasi.">
-    <meta name="keywords" content="Kasierin, aplikasi kasir, aplikasi kasir online, aplikasi POS, POS UMKM, software kasir Indonesia, manajemen stok, aplikasi toko">
+    <meta name="description" content="Aplikasi kasir online untuk UMKM Indonesia. Kelola transaksi penjualan, produk, stok, pembelian, tim kasir, dan laporan usaha melalui Kasierin.">
+    <meta name="author" content="Kasierin">
+    <meta name="application-name" content="Kasierin">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="{{ url('/') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('icons/kasierin.svg') }}">
@@ -15,11 +17,11 @@
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="Kasierin">
     <meta property="og:title" content="Kasierin — Aplikasi Kasir Online untuk UMKM">
-    <meta property="og:description" content="Kelola transaksi, produk, persediaan, pembelian, dan laporan usaha dalam satu workspace.">
+    <meta property="og:description" content="Aplikasi kasir berbasis web untuk mencatat penjualan, mengelola produk dan stok, mencatat pembelian, serta memantau laporan usaha.">
     <meta property="og:url" content="{{ url('/') }}">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Kasierin — Aplikasi Kasir Online untuk UMKM">
-    <meta name="twitter:description" content="Aplikasi POS berbasis web untuk membantu operasional UMKM Indonesia.">
+    <meta name="twitter:description" content="Kelola transaksi, produk, persediaan, pembelian, dan laporan usaha dalam satu aplikasi.">
     <script type="application/ld+json">
     {
       "@@context": "https://schema.org",
@@ -28,15 +30,61 @@
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "inLanguage": "id-ID",
-      "description": "Aplikasi kasir (POS) berbasis web untuk membantu UMKM mengelola penjualan, produk, stok, pembelian, dan laporan usaha.",
+      "description": "Kasierin adalah aplikasi kasir (point of sale) berbasis web untuk membantu usaha kecil dan menengah di Indonesia mencatat transaksi penjualan, mengelola produk dan persediaan, mencatat pembelian, serta memantau laporan operasional.",
       "url": "{{ url('/') }}",
+      "publisher": {
+        "@@type": "Organization",
+        "name": "Kasierin",
+        "url": "{{ url('/') }}"
+      },
       "featureList": [
         "Transaksi kasir dan penjualan",
         "Manajemen produk dan kategori",
         "Kontrol stok dan persediaan",
         "Pencatatan pembelian dan pemasok",
         "Laporan dan ekspor data",
-        "Akses berdasarkan peran pengguna"
+        "Akses berdasarkan peran pengguna",
+        "Akses melalui browser desktop dan ponsel"
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@@type": "Question",
+          "name": "Apa itu Kasierin?",
+          "acceptedAnswer": {
+            "@@type": "Answer",
+            "text": "Kasierin adalah aplikasi kasir atau point of sale berbasis web untuk membantu UMKM mencatat transaksi penjualan serta mengelola produk, persediaan, pembelian, dan laporan usaha."
+          }
+        },
+        {
+          "@@type": "Question",
+          "name": "Apakah Kasierin bisa digunakan melalui ponsel?",
+          "acceptedAnswer": {
+            "@@type": "Answer",
+            "text": "Kasierin dirancang sebagai aplikasi web responsif yang dapat dibuka melalui browser desktop maupun ponsel. Aplikasi juga menyediakan dukungan instalasi PWA pada perangkat yang kompatibel."
+          }
+        },
+        {
+          "@@type": "Question",
+          "name": "Fitur apa saja yang tersedia di Kasierin?",
+          "acceptedAnswer": {
+            "@@type": "Answer",
+            "text": "Fitur Kasierin mencakup transaksi kasir, pengelolaan produk dan kategori, persediaan, pencatatan pembelian, laporan, ekspor data, serta pengaturan akses berdasarkan peran pengguna."
+          }
+        },
+        {
+          "@@type": "Question",
+          "name": "Apakah Kasierin merupakan aplikasi berbasis web?",
+          "acceptedAnswer": {
+            "@@type": "Answer",
+            "text": "Ya. Kasierin berjalan melalui browser sehingga pengguna dapat mengakses workspace toko dari perangkat yang terhubung ke internet."
+          }
+        }
       ]
     }
     </script>
@@ -69,9 +117,23 @@
       section.content{padding:78px 0}.section-head{max-width:650px;margin:0 auto 36px;text-align:center}.section-head span{color:#4778d5;font-size:10px;font-weight:800;letter-spacing:1.7px}.section-head h2{margin:12px 0;font-size:31px;letter-spacing:-1.2px}.section-head p{margin:0;color:#7a899e;font-size:13px;line-height:1.8}
       .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{padding:24px;border:1px solid #e2eaf5;border-radius:13px;background:#fff}.icon{width:39px;height:39px;display:grid;place-items:center;border-radius:10px;background:#edf3ff;color:#356ed8;font-size:18px;font-weight:800}.feature h3{margin:17px 0 8px;font-size:15px}.feature p{margin:0;color:#7a899e;font-size:12px;line-height:1.8}
       .band{padding:45px;border-radius:17px;background:linear-gradient(120deg,#10294b,#1d477c);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px}.band h2{margin:0 0 8px;font-size:24px}.band p{margin:0;color:#bfd0e7;font-size:12px;line-height:1.7}.band .button{background:#fff;color:#244f8c;box-shadow:none;white-space:nowrap}
+      .details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+      .detail{padding:25px;border:1px solid #e2eaf5;border-radius:13px;background:#fff}
+      .detail h3{margin:0 0 10px;font-size:16px;color:#1b3557}
+      .detail p,.detail li{color:#718198;font-size:13px;line-height:1.85}
+      .detail p{margin:0}.detail ul{margin:12px 0 0;padding-left:19px}
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}
+      .step{padding:23px;border:1px solid #e2eaf5;border-radius:13px;background:#fff}
+      .step:before{counter-increment:step;content:"0" counter(step);display:block;margin-bottom:15px;color:#4778d5;font:800 20px 'Plus Jakarta Sans',sans-serif}
+      .step h3{margin:0 0 8px;font-size:15px}.step p{margin:0;color:#7a899e;font-size:12px;line-height:1.8}
+      .faq-list{max-width:820px;margin:auto;display:grid;gap:12px}
+      .faq-item{padding:20px 22px;border:1px solid #e2eaf5;border-radius:12px;background:#fff}
+      .faq-item h3{margin:0 0 8px;font-size:14px}.faq-item p{margin:0;color:#718198;font-size:13px;line-height:1.8}
+      .content-alt{background:#f0f5fc}
       footer{padding:28px 0;border-top:1px solid #e4ebf4;color:#8795a8;font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
       @@media(max-width:800px){.hero{padding:58px 0}.hero-grid{grid-template-columns:1fr;gap:38px}.preview{max-width:530px;width:100%;margin:auto}.features{grid-template-columns:1fr 1fr}nav{gap:14px}.hero p{font-size:14px}.band{padding:30px;align-items:flex-start;flex-direction:column}}
-      @@media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}header{height:68px}nav a:not(.button){display:none}h1{font-size:39px;letter-spacing:-1.9px}.hero{padding:45px 0 55px}section.content{padding:57px 0}.features{grid-template-columns:1fr}.section-head h2{font-size:26px}.stats{gap:6px}.stat strong{font-size:14px}.band{padding:25px}}
+      @@media(max-width:800px){.steps{grid-template-columns:1fr}.details-grid{grid-template-columns:1fr}}
+      @@media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}header{height:68px}nav a:not(.button){display:none}h1{font-size:39px;letter-spacing:-1.9px}.hero{padding:45px 0 55px}section.content{padding:57px 0}.features{grid-template-columns:1fr}.section-head h2{font-size:26px}.stats{gap:6px}.stat strong{font-size:14px}.band{padding:25px}.detail,.faq-item{padding:19px}}
       @@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
     </style>
 </head>
@@ -118,9 +180,42 @@
             </div>
         </div>
     </section>
+    <section class="content content-alt" aria-labelledby="alur-title">
+        <div class="wrap">
+            <div class="section-head"><span>ALUR PENGGUNAAN</span><h2 id="alur-title">Mulai dari pencatatan transaksi</h2><p>Kasierin menyatukan aktivitas dasar toko dalam satu workspace agar data operasional lebih mudah ditata.</p></div>
+            <div class="steps">
+                <article class="step"><h3>Siapkan katalog produk</h3><p>Masukkan nama produk, kategori, harga jual, dan informasi stok sebagai dasar pencatatan penjualan.</p></article>
+                <article class="step"><h3>Catat penjualan</h3><p>Gunakan halaman kasir untuk memasukkan item transaksi dan menyimpan catatan penjualan toko.</p></article>
+                <article class="step"><h3>Pantau operasional</h3><p>Periksa ringkasan, riwayat transaksi, persediaan, pembelian, dan laporan untuk membantu evaluasi usaha.</p></article>
+            </div>
+        </div>
+    </section>
+    <section class="content" aria-labelledby="manfaat-title">
+        <div class="wrap">
+            <div class="section-head"><span>UNTUK OPERASIONAL TOKO</span><h2 id="manfaat-title">Satu aplikasi untuk beberapa kebutuhan usaha</h2><p>Informasi operasional tersusun dalam modul yang saling mendukung, bukan tersebar di banyak catatan terpisah.</p></div>
+            <div class="details-grid">
+                <article class="detail"><h3>Untuk pemilik usaha</h3><p>Pemilik dapat meninjau ringkasan aktivitas toko, mengelola katalog, mencatat pembelian, melihat laporan, dan mengatur akses anggota tim sesuai peran.</p></article>
+                <article class="detail"><h3>Untuk admin dan kasir</h3><p>Anggota tim menggunakan workspace sesuai hak aksesnya. Aktivitas kasir berfokus pada transaksi, sedangkan pengelolaan tertentu dibatasi untuk peran yang berwenang.</p></article>
+                <article class="detail"><h3>Pengelolaan produk dan stok</h3><p>Data produk, kategori, harga, serta persediaan dikelola melalui modul yang tersedia agar pencatatan barang lebih konsisten.</p></article>
+                <article class="detail"><h3>Laporan dan pencatatan</h3><p>Riwayat penjualan dan pembelian membantu pemilik meninjau aktivitas usaha. Data laporan juga dapat diekspor melalui fitur yang tersedia.</p></article>
+            </div>
+        </div>
+    </section>
+    <section class="content content-alt" aria-labelledby="faq-title">
+        <div class="wrap">
+            <div class="section-head"><span>PERTANYAAN UMUM</span><h2 id="faq-title">Pertanyaan tentang Kasierin</h2><p>Informasi singkat mengenai aplikasi kasir Kasierin dan cara mengaksesnya.</p></div>
+            <div class="faq-list">
+                <article class="faq-item"><h3>Apa itu Kasierin?</h3><p>Kasierin adalah aplikasi kasir atau point of sale (POS) berbasis web untuk membantu UMKM mencatat transaksi penjualan serta mengelola produk, persediaan, pembelian, dan laporan usaha.</p></article>
+                <article class="faq-item"><h3>Apakah Kasierin bisa dibuka melalui ponsel?</h3><p>Ya. Antarmuka Kasierin dirancang responsif untuk browser desktop maupun ponsel. Dukungan instalasi PWA tersedia pada perangkat dan browser yang kompatibel.</p></article>
+                <article class="faq-item"><h3>Siapa yang dapat menggunakan fitur pengelolaan toko?</h3><p>Kasierin menyediakan pembagian peran seperti Owner, Admin, dan Kasir. Akses terhadap tindakan tertentu mengikuti peran pengguna yang diberikan.</p></article>
+                <article class="faq-item"><h3>Apakah Kasierin menyediakan laporan usaha?</h3><p>Kasierin memiliki modul laporan untuk meninjau aktivitas usaha dan menyediakan ekspor data pada fitur yang tersedia.</p></article>
+                <article class="faq-item"><h3>Bagaimana cara mencoba Kasierin?</h3><p>Buka halaman masuk Kasierin untuk mengakses aplikasi. Ketersediaan akun dan pendaftaran mengikuti pengaturan layanan yang sedang berlaku.</p></article>
+            </div>
+        </div>
+    </section>
     <section class="content" id="tentang" style="padding-top:0">
         <div class="wrap band">
-            <div><h2>Kenali Kasierin lebih dekat</h2><p>Jelajahi aplikasi dan kode sumbernya. Kasierin dikembangkan sebagai proyek open-source berbasis Laravel untuk kebutuhan POS UMKM.</p></div>
+            <div><h2>Kenali Kasierin lebih dekat</h2><p>Kasierin adalah aplikasi POS berbasis web yang dikembangkan menggunakan Laravel dan Livewire. Jelajahi aplikasi serta kode sumbernya untuk mengetahui pendekatan dan fitur yang tersedia.</p></div>
             <a class="button" href="https://github.com/Bagaas-ind/Kasierin" target="_blank" rel="noopener noreferrer">Jelajahi GitHub →</a>
         </div>
     </section>
